@@ -1,0 +1,1437 @@
+basePath: /api
+definitions:
+  internal_delivery_handlers_admin.brandRequest:
+    properties:
+      category_id:
+        type: integer
+      country:
+        type: string
+      name:
+        type: string
+    type: object
+  internal_delivery_handlers_admin.categoryRequest:
+    properties:
+      name:
+        type: string
+      slug:
+        type: string
+    type: object
+  internal_delivery_handlers_admin.parameterRequest:
+    properties:
+      is_filterable:
+        type: boolean
+      is_required:
+        type: boolean
+      name:
+        type: string
+      options:
+        items:
+          type: string
+        type: array
+      sort_order:
+        type: integer
+      subcategory_id:
+        type: integer
+      type:
+        type: string
+      unit:
+        type: string
+    type: object
+  internal_delivery_handlers_admin.scaleRequest:
+    properties:
+      value:
+        type: string
+    type: object
+  internal_delivery_handlers_admin.subcategoryRequest:
+    properties:
+      category_id:
+        type: integer
+      name:
+        type: string
+      slug:
+        type: string
+    type: object
+  internal_delivery_handlers_auth.loginRequest:
+    properties:
+      password:
+        type: string
+      username:
+        type: string
+    required:
+    - password
+    - username
+    type: object
+  internal_delivery_handlers_auth.registerRequest:
+    properties:
+      city:
+        type: string
+      confirm_password:
+        type: string
+      password:
+        type: string
+      phone:
+        type: string
+      username:
+        type: string
+    required:
+    - confirm_password
+    - password
+    - username
+    type: object
+  internal_delivery_handlers_models.modelRequest:
+    properties:
+      brand_id:
+        type: integer
+      category_id:
+        type: integer
+      description:
+        type: string
+      name:
+        type: string
+      parameters:
+        additionalProperties: {}
+        type: object
+      scale_id:
+        type: integer
+      subcategory_id:
+        type: integer
+    type: object
+  internal_delivery_handlers_users.updateRequest:
+    properties:
+      city:
+        type: string
+      phone:
+        type: string
+      username:
+        type: string
+    type: object
+  scale_models_hub_internal_delivery_httpx.ErrorBody:
+    properties:
+      code:
+        example: VALIDATION_ERROR
+        type: string
+      details:
+        additionalProperties: {}
+        type: object
+      message:
+        example: Поле username обязательно
+        type: string
+    type: object
+  scale_models_hub_internal_delivery_httpx.ErrorResponse:
+    properties:
+      error:
+        $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorBody'
+    type: object
+host: localhost:8080
+info:
+  contact:
+    name: ScaleModelsHub
+    url: https://scalemodelshub.example
+  description: API для коллекционирования масштабных моделей техники
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+  termsOfService: http://swagger.io/terms/
+  title: ScaleModelsHub API
+  version: "1.0"
+paths:
+  /admin/brands:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Марка
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_delivery_handlers_admin.brandRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+      security:
+      - CookieAuth: []
+      - CSRFHeader: []
+      summary: Создать марку
+      tags:
+      - admin
+  /admin/brands/{id}:
+    delete:
+      parameters:
+      - description: ID марки
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "204":
+          description: No Content
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+      security:
+      - CookieAuth: []
+      - CSRFHeader: []
+      summary: Удалить марку
+      tags:
+      - admin
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID марки
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Марка
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_delivery_handlers_admin.brandRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+      security:
+      - CookieAuth: []
+      - CSRFHeader: []
+      summary: Обновить марку
+      tags:
+      - admin
+  /admin/categories:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Категория
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_delivery_handlers_admin.categoryRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+      security:
+      - CookieAuth: []
+      - CSRFHeader: []
+      summary: Создать категорию
+      tags:
+      - admin
+  /admin/categories/{id}:
+    delete:
+      parameters:
+      - description: ID категории
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "204":
+          description: No Content
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+      security:
+      - CookieAuth: []
+      - CSRFHeader: []
+      summary: Удалить категорию
+      tags:
+      - admin
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID категории
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Категория
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_delivery_handlers_admin.categoryRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+      security:
+      - CookieAuth: []
+      - CSRFHeader: []
+      summary: Обновить категорию
+      tags:
+      - admin
+  /admin/parameters:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Параметр
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_delivery_handlers_admin.parameterRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+      security:
+      - CookieAuth: []
+      - CSRFHeader: []
+      summary: Создать параметр
+      tags:
+      - admin
+  /admin/parameters/{id}:
+    delete:
+      description: Удаляет parameter_def и чистит ключ из parameters всех моделей
+        подкатегории
+      parameters:
+      - description: ID параметра
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "204":
+          description: No Content
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+      security:
+      - CookieAuth: []
+      - CSRFHeader: []
+      summary: Удалить параметр
+      tags:
+      - admin
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID параметра
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Параметр
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_delivery_handlers_admin.parameterRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+      security:
+      - CookieAuth: []
+      - CSRFHeader: []
+      summary: Обновить параметр
+      tags:
+      - admin
+  /admin/scales:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Масштаб
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_delivery_handlers_admin.scaleRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+      security:
+      - CookieAuth: []
+      - CSRFHeader: []
+      summary: Создать масштаб
+      tags:
+      - admin
+  /admin/scales/{id}:
+    delete:
+      parameters:
+      - description: ID масштаба
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "204":
+          description: No Content
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+      security:
+      - CookieAuth: []
+      - CSRFHeader: []
+      summary: Удалить масштаб
+      tags:
+      - admin
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID масштаба
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Масштаб
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_delivery_handlers_admin.scaleRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+      security:
+      - CookieAuth: []
+      - CSRFHeader: []
+      summary: Обновить масштаб
+      tags:
+      - admin
+  /admin/subcategories:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Подкатегория
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_delivery_handlers_admin.subcategoryRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+      security:
+      - CookieAuth: []
+      - CSRFHeader: []
+      summary: Создать подкатегорию
+      tags:
+      - admin
+  /admin/subcategories/{id}:
+    delete:
+      parameters:
+      - description: ID подкатегории
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "204":
+          description: No Content
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+      security:
+      - CookieAuth: []
+      - CSRFHeader: []
+      summary: Удалить подкатегорию
+      tags:
+      - admin
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID подкатегории
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Подкатегория
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_delivery_handlers_admin.subcategoryRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+      security:
+      - CookieAuth: []
+      - CSRFHeader: []
+      summary: Обновить подкатегорию
+      tags:
+      - admin
+  /auth/login:
+    post:
+      consumes:
+      - application/json
+      description: Аутентификация по username + password, ставит cookie
+      parameters:
+      - description: Данные входа
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_delivery_handlers_auth.loginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+      summary: Вход
+      tags:
+      - auth
+  /auth/logout:
+    post:
+      description: Очищает cookie access_token и csrf_token
+      responses:
+        "204":
+          description: No Content
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+      security:
+      - CookieAuth: []
+      - CSRFHeader: []
+      summary: Выход
+      tags:
+      - auth
+  /auth/me:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+      security:
+      - CookieAuth: []
+      summary: Текущий пользователь
+      tags:
+      - auth
+  /auth/register:
+    post:
+      consumes:
+      - application/json
+      description: Создаёт пользователя, ставит cookie access_token и csrf_token
+      parameters:
+      - description: Данные регистрации
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_delivery_handlers_auth.registerRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+      summary: Регистрация
+      tags:
+      - auth
+  /brands:
+    get:
+      parameters:
+      - description: ID категории
+        in: query
+        name: category_id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+      security:
+      - CookieAuth: []
+      summary: Марки категории
+      tags:
+      - catalog
+  /categories:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+      security:
+      - CookieAuth: []
+      summary: Список категорий
+      tags:
+      - catalog
+  /categories/{id}/subcategories:
+    get:
+      parameters:
+      - description: ID категории
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+      security:
+      - CookieAuth: []
+      summary: Подкатегории категории
+      tags:
+      - catalog
+  /health:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "503":
+          description: Service Unavailable
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Health check
+      tags:
+      - health
+  /models:
+    get:
+      description: Все модели всех пользователей с фильтрами, сортировкой, пагинацией
+      parameters:
+      - default: 1
+        description: Страница
+        in: query
+        name: page
+        type: integer
+      - default: 10
+        description: Лимит
+        in: query
+        name: limit
+        type: integer
+      - description: Сортировка
+        enum:
+        - created_at_desc
+        - created_at_asc
+        - name_asc
+        - name_desc
+        in: query
+        name: sort
+        type: string
+      - description: ID категории
+        in: query
+        name: category_id
+        type: integer
+      - description: ID подкатегории
+        in: query
+        name: subcategory_id
+        type: integer
+      - description: ID марки
+        in: query
+        name: brand_id
+        type: integer
+      - description: ID масштаба
+        in: query
+        name: scale_id
+        type: integer
+      - description: Поиск по названию
+        in: query
+        name: search
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+      security:
+      - CookieAuth: []
+      summary: Лента моделей
+      tags:
+      - models
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Модель
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_delivery_handlers_models.modelRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+      security:
+      - CookieAuth: []
+      - CSRFHeader: []
+      summary: Создать модель
+      tags:
+      - models
+  /models/{id}:
+    delete:
+      description: Удаляет модель, её изображения и файлы с диска
+      parameters:
+      - description: ID модели
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "204":
+          description: No Content
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+      security:
+      - CookieAuth: []
+      - CSRFHeader: []
+      summary: Удалить модель
+      tags:
+      - models
+    get:
+      parameters:
+      - description: ID модели
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+      security:
+      - CookieAuth: []
+      summary: Модель по ID
+      tags:
+      - models
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID модели
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Модель
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_delivery_handlers_models.modelRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+      security:
+      - CookieAuth: []
+      - CSRFHeader: []
+      summary: Обновить модель
+      tags:
+      - models
+  /models/{id}/images:
+    post:
+      consumes:
+      - multipart/form-data
+      description: multipart/form-data, поле files[] (до 5 файлов, JPEG/PNG/WebP,
+        до 5 МБ)
+      parameters:
+      - description: ID модели
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Файлы
+        in: formData
+        name: files
+        required: true
+        type: file
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+      security:
+      - CookieAuth: []
+      - CSRFHeader: []
+      summary: Загрузить фото
+      tags:
+      - models
+  /models/{id}/images/{image_id}:
+    delete:
+      parameters:
+      - description: ID модели
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: ID фото
+        in: path
+        name: image_id
+        required: true
+        type: integer
+      responses:
+        "204":
+          description: No Content
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+      security:
+      - CookieAuth: []
+      - CSRFHeader: []
+      summary: Удалить фото
+      tags:
+      - models
+  /scales:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+      security:
+      - CookieAuth: []
+      summary: Список масштабов
+      tags:
+      - catalog
+  /subcategories/{id}/parameters:
+    get:
+      parameters:
+      - description: ID подкатегории
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+      security:
+      - CookieAuth: []
+      summary: Параметры подкатегории
+      tags:
+      - catalog
+  /users/me:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+      security:
+      - CookieAuth: []
+      summary: Мой профиль
+      tags:
+      - users
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Данные профиля
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_delivery_handlers_users.updateRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+      security:
+      - CookieAuth: []
+      - CSRFHeader: []
+      summary: Обновить профиль
+      tags:
+      - users
+  /users/me/models:
+    get:
+      description: Только модели текущего пользователя, те же фильтры что у /models
+      parameters:
+      - description: Страница
+        in: query
+        name: page
+        type: integer
+      - description: Лимит
+        in: query
+        name: limit
+        type: integer
+      - description: Сортировка
+        in: query
+        name: sort
+        type: string
+      - description: ID категории
+        in: query
+        name: category_id
+        type: integer
+      - description: ID подкатегории
+        in: query
+        name: subcategory_id
+        type: integer
+      - description: ID марки
+        in: query
+        name: brand_id
+        type: integer
+      - description: ID масштаба
+        in: query
+        name: scale_id
+        type: integer
+      - description: Поиск
+        in: query
+        name: search
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+      security:
+      - CookieAuth: []
+      summary: Мой гараж
+      tags:
+      - users
+  /users/me/stats:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+      security:
+      - CookieAuth: []
+      summary: Статистика пользователя
+      tags:
+      - users
+securityDefinitions:
+  CSRFHeader:
+    description: CSRF-токен (дублирует cookie csrf_token)
+    in: header
+    name: X-CSRF-Token
+    type: apiKey
+  CookieAuth:
+    description: JWT в HttpOnly cookie
+    in: cookie
+    name: access_token
+    type: apiKey
+swagger: "2.0"

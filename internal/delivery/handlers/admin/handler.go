@@ -1,0 +1,25 @@
+package admin
+
+import (
+	"scale_models_hub/internal/services/catalog_service"
+	"scale_models_hub/internal/services/parameter_service"
+	"scale_models_hub/pkg/logger"
+)
+
+type AdminHandler struct {
+	log       *logger.Logger
+	catalog   *catalog_service.CatalogService
+	parameter *parameter_service.ParameterService
+}
+
+func NewAdminHandler(
+	log *logger.Logger,
+	catalog *catalog_service.CatalogService,
+	parameter *parameter_service.ParameterService,
+) *AdminHandler {
+	return &AdminHandler{
+		log:       log,
+		catalog:   catalog,
+		parameter: parameter,
+	}
+}

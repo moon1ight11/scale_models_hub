@@ -1,7 +1,7 @@
 -include .env
 export
 
-.PHONY: help run build test cover swag tidy
+.PHONY: help run build test cover swag tidy fmt vet lint
 
 BIN_DIR := bin
 BIN     := $(BIN_DIR)/api
@@ -30,3 +30,11 @@ swag:
 
 tidy:
 	go mod tidy
+
+fmt:
+	gofmt -w .
+
+vet:
+	go vet ./...
+
+lint: vet

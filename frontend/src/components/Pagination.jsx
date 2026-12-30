@@ -3,9 +3,15 @@ export function Pagination({ page, limit, total, onPage }) {
     if (pages <= 1) return null;
     return (
         <div className="pagination">
-            <button className="btn ghost" disabled={page <= 1} onClick={() => onPage(page - 1)}>←</button>
-            <span className="muted">Стр. {page} из {pages}</span>
-            <button className="btn ghost" disabled={page >= pages} onClick={() => onPage(page + 1)}>→</button>
+            <button className="btn ghost" disabled={page <= 1} onClick={() => onPage(page - 1)}>
+                ←
+            </button>
+            <span className="muted">
+                Стр. {page} из {pages}
+            </span>
+            <button className="btn ghost" disabled={page >= pages} onClick={() => onPage(page + 1)}>
+                →
+            </button>
         </div>
     );
 }

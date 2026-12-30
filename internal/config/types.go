@@ -18,11 +18,10 @@ type Config struct {
 	FrontendOrigin string
 	BackendPort    string
 
-	UploadDir         string
-	MaxUploadSizeMB   int64
-	MaxImagesPerModel int
+	UploadDir          string
+	MaxUploadSizeBytes int64
+	MaxImagesPerModel  int
 
 	ReadTimeoutSec  int
 	WriteTimeoutSec int
-	RequestTimeout  int
 }

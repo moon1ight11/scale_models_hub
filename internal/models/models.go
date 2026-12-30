@@ -77,7 +77,7 @@ type Model struct {
 	ScaleID       int64
 	Name          string
 	Description   *string
-	Parameters    map[string]any // ключи — строковые id parameter_def
+	Parameters    map[string]any
 	CreatedAt     time.Time
 	UpdatedAt     time.Time
 }

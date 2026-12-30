@@ -126,13 +126,20 @@ func NewApp(ctx context.Context, cfg config.Config) (*App, error) {
 		parametersRepo,
 		subcategoriesRepo,
 		brandsRepo,
-		cfg,
+		model_service.Config{
+			UploadDir: cfg.UploadDir,
+			MaxImages: cfg.MaxImagesPerModel,
+		},
 	)
 	uploadSvc := upload_service.NewUploadService(
 		pool,
 		imagesRepo,
 		modelsRepo,
-		cfg,
+		upload_service.Config{
+			UploadDir:          cfg.UploadDir,
+			MaxImagesPerModel:  cfg.MaxImagesPerModel,
+			MaxUploadSizeBytes: cfg.MaxUploadSizeBytes,
+		},
 	)
 
 	a := &App{
@@ -147,7 +154,7 @@ func NewApp(ctx context.Context, cfg config.Config) (*App, error) {
 			log,
 			modelSvc,
 			uploadSvc,
-			cfg.MaxUploadSizeMB*1024*1024,
+			cfg.MaxUploadSizeBytes,
 			cfg.MaxImagesPerModel,
 		),
 		Users:  users_handlers.NewUserHandler(log, userSvc, modelSvc),

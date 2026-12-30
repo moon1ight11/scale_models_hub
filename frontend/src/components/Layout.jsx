@@ -1,11 +1,10 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { useAuth } from '../auth/AuthProvider.jsx';
+import { useAuth } from '../features/auth/AuthProvider.jsx';
+import { isAdmin } from '../lib/roles.js';
 
 export function Layout() {
     const { user, logout } = useAuth();
     const nav = useNavigate();
-
-    const isAdmin = user && (user.role === 'admin' || user.is_admin === true);
 
     const onLogout = async () => {
         await logout();
@@ -15,14 +14,18 @@ export function Layout() {
     return (
         <div className="app-shell">
             <header className="header">
-                <NavLink to="/" className="brand">ScaleModelsHub</NavLink>
+                <NavLink to="/" className="brand">
+                    ScaleModelsHub
+                </NavLink>
 
                 {user && (
                     <nav>
-                        <NavLink to="/" end>Лента</NavLink>
+                        <NavLink to="/" end>
+                            Лента
+                        </NavLink>
                         <NavLink to="/garage">Мой гараж</NavLink>
                         <NavLink to="/profile">Профиль</NavLink>
-                        {isAdmin && <NavLink to="/admin">Админка</NavLink>}
+                        {isAdmin(user) && <NavLink to="/admin">Админка</NavLink>}
                     </nav>
                 )}
 
@@ -31,7 +34,9 @@ export function Layout() {
                 {user ? (
                     <>
                         <span className="muted">{user.username}</span>
-                        <button className="btn ghost" onClick={onLogout}>Выйти</button>
+                        <button className="btn ghost" onClick={onLogout}>
+                            Выйти
+                        </button>
                     </>
                 ) : (
                     <>

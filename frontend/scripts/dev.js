@@ -3,9 +3,11 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { loadEnv, buildDefines } from './env.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
+const env = loadEnv();
 const PORT = Number(process.env.PORT || 3000);
 const API_TARGET = process.env.API_TARGET || 'http://localhost:8080';
 
@@ -20,7 +22,7 @@ const ctx = await esbuild.context({
     sourcemap: true,
     loader: { '.js': 'jsx', '.jsx': 'jsx' },
     jsx: 'automatic',
-    define: { 'process.env.NODE_ENV': '"development"' },
+    define: buildDefines('development', env),
     logLevel: 'info',
 });
 await ctx.watch();
@@ -73,7 +75,9 @@ const server = http.createServer(async (req, res) => {
     const urlPath = decodeURIComponent(req.url.split('?')[0]);
     let filePath = path.join(root, 'dist', urlPath === '/' ? 'index.html' : urlPath);
     if (!filePath.startsWith(path.join(root, 'dist'))) {
-        res.writeHead(403); res.end(); return;
+        res.writeHead(403);
+        res.end();
+        return;
     }
     if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
         filePath = path.join(root, 'dist/index.html');

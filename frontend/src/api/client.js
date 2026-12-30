@@ -1,5 +1,7 @@
 import { getCookie } from '../lib/cookies.js';
 
+const API_BASE = (import.meta.env.VITE_API_URL || '/api').replace(/\/+$/, '');
+
 export class ApiError extends Error {
     constructor({ status, code, message, details }) {
         super(message || 'Ошибка запроса');
@@ -11,7 +13,9 @@ export class ApiError extends Error {
 }
 
 let onUnauthorized = () => { };
-export function setUnauthorizedHandler(fn) { onUnauthorized = fn; }
+export function setUnauthorizedHandler(fn) {
+    onUnauthorized = fn;
+}
 
 export async function apiFetch(path, { method = 'GET', body, headers = {}, signal } = {}) {
     const isForm = body instanceof FormData;
@@ -27,11 +31,11 @@ export async function apiFetch(path, { method = 'GET', body, headers = {}, signa
 
     let res;
     try {
-        res = await fetch('/api' + path, {
+        res = await fetch(API_BASE + path, {
             method,
             credentials: 'include',
             headers: finalHeaders,
-            body: body == null ? undefined : (isForm ? body : JSON.stringify(body)),
+            body: body == null ? undefined : isForm ? body : JSON.stringify(body),
             signal,
         });
     } catch (e) {
@@ -44,7 +48,11 @@ export async function apiFetch(path, { method = 'GET', body, headers = {}, signa
     const text = await res.text();
     let data = null;
     if (text) {
-        try { data = JSON.parse(text); } catch { data = text; }
+        try {
+            data = JSON.parse(text);
+        } catch {
+            data = text;
+        }
     }
 
     if (!res.ok) {

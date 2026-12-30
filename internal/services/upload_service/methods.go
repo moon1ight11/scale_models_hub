@@ -50,17 +50,17 @@ func (s *UploadService) Upload(
 	}
 	var preps []prepared
 	for i, f := range files {
-		if f.Size > s.cfg.MaxUploadSizeMB {
+		if f.Size > s.cfg.MaxUploadSizeBytes {
 			return nil, apperr.PayloadTooLarge(fmt.Sprintf(
-				"файл #%d больше %d МБ", i+1, s.cfg.MaxUploadSizeMB/(1024*1024)))
+				"файл #%d больше %d МБ", i+1, s.cfg.MaxUploadSizeBytes/(1024*1024)))
 		}
 		data, err := io.ReadAll(f.Reader)
 		if err != nil {
 			return nil, fmt.Errorf("read file #%d: %w", i+1, err)
 		}
-		if int64(len(data)) > s.cfg.MaxUploadSizeMB {
+		if int64(len(data)) > s.cfg.MaxUploadSizeBytes {
 			return nil, apperr.PayloadTooLarge(fmt.Sprintf(
-				"файл #%d больше %d МБ", i+1, s.cfg.MaxUploadSizeMB/(1024*1024)))
+				"файл #%d больше %d МБ", i+1, s.cfg.MaxUploadSizeBytes/(1024*1024)))
 		}
 
 		mime := http.DetectContentType(data)

@@ -1,7 +1,7 @@
 package logger
 
 const (
-	maxLogSize = 100 * 1024 * 1024 // 100 МБ
+	maxLogSize = 100 * 1024 * 1024
 )
 
 type Level int

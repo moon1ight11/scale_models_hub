@@ -1,7 +1,6 @@
 package model_service
 
 import (
-	"scale_models_hub/internal/config"
 	"scale_models_hub/internal/repos/brand_repo"
 	"scale_models_hub/internal/repos/model_image_repo"
 	"scale_models_hub/internal/repos/model_repo"
@@ -10,6 +9,11 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 )
+
+type Config struct {
+	UploadDir string
+	MaxImages int
+}
 
 type ModelService struct {
 	pool      *pgxpool.Pool
@@ -29,11 +33,8 @@ func NewModelService(
 	params *parameter_repo.ParametersRepository,
 	subcats *subcategory_repo.SubcatRepository,
 	brands *brand_repo.BrandRepository,
-	cfg config.Config,
+	cfg Config,
 ) *ModelService {
-	if cfg.MaxImagesPerModel <= 0 {
-		cfg.MaxImagesPerModel = 5
-	}
 	return &ModelService{
 		pool:      pool,
 		models:    models,
@@ -42,6 +43,6 @@ func NewModelService(
 		subcats:   subcats,
 		brands:    brands,
 		uploadDir: cfg.UploadDir,
-		maxImages: cfg.MaxImagesPerModel,
+		maxImages: cfg.MaxImages,
 	}
 }

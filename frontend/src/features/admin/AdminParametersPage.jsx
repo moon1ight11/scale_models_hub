@@ -21,14 +21,14 @@ export function AdminParametersPage() {
     });
 
     const { data, isLoading, isError, error } = useQuery({
-        queryKey: ['parameters', subcategoryId ? Number(subcategoryId) : null],
-        queryFn: () => catalogApi.parameters(Number(subcategoryId)),
+        queryKey: ['parameters', subcategoryId || null],
+        queryFn: () => catalogApi.parameters(subcategoryId),
         enabled: !!subcategoryId,
         staleTime: 0,
     });
 
     const invalidate = () => {
-        qc.invalidateQueries({ queryKey: ['parameters', Number(subcategoryId)] });
+        qc.invalidateQueries({ queryKey: ['parameters', subcategoryId] });
     };
 
     const createMut = useMutation({

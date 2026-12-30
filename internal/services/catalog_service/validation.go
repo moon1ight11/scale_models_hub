@@ -2,9 +2,12 @@ package catalog_service
 
 import (
 	"errors"
+	"regexp"
 	"scale_models_hub/internal/apperr"
 	"scale_models_hub/internal/models"
 )
+
+var colorRe = regexp.MustCompile(`^#[0-9a-fA-F]{6}$`)
 
 func validateParamType(t models.ParamType) error {
 	switch t {

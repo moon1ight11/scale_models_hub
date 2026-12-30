@@ -19,7 +19,7 @@ import (
 func (s *UploadService) Upload(
 	ctx context.Context,
 	modelID,
-	actorID int64,
+	actorID uuid.UUID,
 	isAdmin bool,
 	files []UploadFile,
 ) ([]models.ModelImage, error) {
@@ -121,7 +121,7 @@ func (s *UploadService) Upload(
 	return created, nil
 }
 
-func (s *UploadService) DeleteImage(ctx context.Context, modelID, imageID, actorID int64, isAdmin bool) error {
+func (s *UploadService) DeleteImage(ctx context.Context, modelID, imageID, actorID uuid.UUID, isAdmin bool) error {
 	ownerID, err := s.models.GetOwnerID(ctx, modelID)
 	if err != nil {
 		return err
@@ -152,18 +152,14 @@ func (s *UploadService) DeleteImage(ctx context.Context, modelID, imageID, actor
 		return err
 	}
 
-	// файл удаляем после коммита
 	if relPath != "" {
 		abs := s.absPath(relPath)
 		if err := os.Remove(abs); err != nil && !os.IsNotExist(err) {
-			// не фатально: запись удалена, файл мог быть уже удалён
-			// логируем на уровне хендлера/сервиса
 		}
 	}
 	return nil
 }
 
-// RemoveFiles удаляет файлы по относительным путям /uploads/... (после удаления модели).
 func (s *UploadService) RemoveFiles(paths []string) {
 	for _, p := range paths {
 		if p == "" {

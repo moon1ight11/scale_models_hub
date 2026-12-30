@@ -88,46 +88,42 @@ func (h *UserHandler) Stats(c *gin.Context) {
 		return
 	}
 
-	byCat := make([]map[string]any, 0, len(st.ByCategory))
-	for _, x := range st.ByCategory {
-		byCat = append(byCat, map[string]any{
-			"category_id":   x.CategoryID,
-			"category_name": x.CategoryName,
-			"count":         x.Count,
-		})
-	}
-	bySub := make([]map[string]any, 0, len(st.BySubcategory))
-	for _, x := range st.BySubcategory {
-		bySub = append(bySub, map[string]any{
-			"subcategory_id":   x.SubcategoryID,
-			"subcategory_name": x.SubcategoryName,
-			"category_name":    x.CategoryName,
-			"count":            x.Count,
-		})
-	}
-	byScale := make([]map[string]any, 0, len(st.ByScale))
-	for _, x := range st.ByScale {
-		byScale = append(byScale, map[string]any{
-			"scale_id":    x.ScaleID,
-			"scale_value": x.ScaleValue,
-			"count":       x.Count,
-		})
-	}
-	byYear := make([]map[string]any, 0, len(st.ByYear))
-	for _, x := range st.ByYear {
-		byYear = append(byYear, map[string]any{
-			"year":  x.Year,
-			"count": x.Count,
-		})
-	}
+	httpx.OK(c, httpx.UserStatsJSON(st))
+}
 
-	httpx.OK(c, gin.H{
-		"total_models":   st.TotalModels,
-		"by_category":    byCat,
-		"by_subcategory": bySub,
-		"by_scale":       byScale,
-		"by_year":        byYear,
-	})
+// ChangePassword godoc
+// @Summary      Сменить пароль
+// @Tags         users
+// @Security     CookieAuth
+// @Security     CSRFHeader
+// @Accept       json
+// @Produce      json
+// @Param        body  body      changePasswordRequest  true  "Текущий и новый пароль"
+// @Success      204
+// @Failure      400  {object}  httpx.ErrorResponse
+// @Failure      401  {object}  httpx.ErrorResponse
+// @Router       /users/me/password [put]
+func (h *UserHandler) ChangePassword(c *gin.Context) {
+	uid, ok := middleware.UserIDFrom(c)
+	if !ok {
+		httpx.RespondError(c, h.log, apperr.Unauthorized("требуется авторизация"))
+		return
+	}
+	var req changePasswordRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		httpx.RespondError(c, h.log, apperr.Validation("некорректное тело",
+			map[string]any{"body": "invalid"}))
+		return
+	}
+	if err := h.users.ChangePassword(c.Request.Context(), uid, user_service.ChangePasswordInput{
+		CurrentPassword: req.CurrentPassword,
+		NewPassword:     req.NewPassword,
+		ConfirmPassword: req.ConfirmPassword,
+	}); err != nil {
+		httpx.RespondError(c, h.log, err)
+		return
+	}
+	httpx.NoContent(c)
 }
 
 // MyModels godoc

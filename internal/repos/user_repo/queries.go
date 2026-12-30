@@ -5,6 +5,9 @@ import (
 	"fmt"
 	"scale_models_hub/internal/models"
 	"scale_models_hub/internal/repos/db"
+
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
 )
 
 func (r *UserRepository) Create(ctx context.Context, u models.User) (models.User, error) {
@@ -26,7 +29,7 @@ func (r *UserRepository) Create(ctx context.Context, u models.User) (models.User
 	return rw.toDomain(), nil
 }
 
-func (r *UserRepository) GetByID(ctx context.Context, id int64) (models.User, error) {
+func (r *UserRepository) GetByID(ctx context.Context, id uuid.UUID) (models.User, error) {
 	const q = `SELECT ` + selectCols + ` FROM users WHERE id = $1`
 	rw, err := scan(r.q.QueryRow(ctx, q, id))
 	if err != nil {
@@ -44,11 +47,11 @@ func (r *UserRepository) GetByUsername(ctx context.Context, username string) (mo
 	return rw.toDomain(), nil
 }
 
-func (r *UserRepository) ExistsByUsername(ctx context.Context, username string, excludeID int64) (bool, error) {
+func (r *UserRepository) ExistsByUsername(ctx context.Context, username string, excludeID *uuid.UUID) (bool, error) {
 	const q = `
         SELECT EXISTS (
             SELECT 1 FROM users
-            WHERE lower(username) = lower($1) AND ($2 = 0 OR id <> $2)
+            WHERE lower(username) = lower($1) AND ($2::uuid IS NULL OR id <> $2)
         )`
 	var exists bool
 	if err := r.q.QueryRow(ctx, q, username, excludeID).Scan(&exists); err != nil {
@@ -57,7 +60,7 @@ func (r *UserRepository) ExistsByUsername(ctx context.Context, username string, 
 	return exists, nil
 }
 
-func (r *UserRepository) UpdateProfile(ctx context.Context, id int64, username, phone, city *string) (models.User, error) {
+func (r *UserRepository) UpdateProfile(ctx context.Context, id uuid.UUID, username, phone, city *string) (models.User, error) {
 	const q = `
         UPDATE users
         SET username = COALESCE($2, username),
@@ -84,22 +87,42 @@ func (r *UserRepository) UpdateProfile(ctx context.Context, id int64, username, 
 	return rw.toDomain(), nil
 }
 
-func (r *UserRepository) StatsTotal(ctx context.Context, userID int64) (int64, error) {
+func (r *UserRepository) UpdatePassword(ctx context.Context, id uuid.UUID, hash string) error {
+	tag, err := r.q.Exec(ctx,
+		`UPDATE users SET password_hash = $2, updated_at = now() WHERE id = $1`, id, hash)
+	if err != nil {
+		return db.MapPgError(fmt.Errorf("user update password: %w", err))
+	}
+	if tag.RowsAffected() == 0 {
+		return db.MapPgError(fmt.Errorf("user update password: %w", pgx.ErrNoRows))
+	}
+	return nil
+}
+
+func (r *UserRepository) CountUsers(ctx context.Context) (int64, error) {
+	var n int64
+	if err := r.q.QueryRow(ctx, `SELECT COUNT(*) FROM users`).Scan(&n); err != nil {
+		return 0, db.MapPgError(fmt.Errorf("count users: %w", err))
+	}
+	return n, nil
+}
+
+func (r *UserRepository) StatsTotal(ctx context.Context, userID *uuid.UUID) (int64, error) {
 	var n int64
 	if err := r.q.QueryRow(ctx,
-		`SELECT COUNT(*) FROM models WHERE user_id = $1`, userID,
+		`SELECT COUNT(*) FROM models WHERE ($1::uuid IS NULL OR user_id = $1)`, userID,
 	).Scan(&n); err != nil {
 		return 0, db.MapPgError(fmt.Errorf("stats total: %w", err))
 	}
 	return n, nil
 }
 
-func (r *UserRepository) StatsByCategory(ctx context.Context, userID int64) ([]CategoryCount, error) {
+func (r *UserRepository) StatsByCategory(ctx context.Context, userID *uuid.UUID) ([]CategoryCount, error) {
 	const q = `
         SELECT c.id, c.name, COUNT(*)
         FROM models m
         JOIN categories c ON c.id = m.category_id
-        WHERE m.user_id = $1
+        WHERE ($1::uuid IS NULL OR m.user_id = $1)
         GROUP BY c.id, c.name
         ORDER BY COUNT(*) DESC, c.name`
 	rows, err := r.q.Query(ctx, q, userID)
@@ -119,13 +142,13 @@ func (r *UserRepository) StatsByCategory(ctx context.Context, userID int64) ([]C
 	return out, rows.Err()
 }
 
-func (r *UserRepository) StatsBySubcategory(ctx context.Context, userID int64) ([]SubcategoryCount, error) {
+func (r *UserRepository) StatsBySubcategory(ctx context.Context, userID *uuid.UUID) ([]SubcategoryCount, error) {
 	const q = `
         SELECT s.id, s.name, c.name, COUNT(*)
         FROM models m
         JOIN subcategories s ON s.id = m.subcategory_id
         JOIN categories c    ON c.id = s.category_id
-        WHERE m.user_id = $1
+        WHERE ($1::uuid IS NULL OR m.user_id = $1)
         GROUP BY s.id, s.name, c.name
         ORDER BY COUNT(*) DESC, s.name`
 	rows, err := r.q.Query(ctx, q, userID)
@@ -145,12 +168,12 @@ func (r *UserRepository) StatsBySubcategory(ctx context.Context, userID int64) (
 	return out, rows.Err()
 }
 
-func (r *UserRepository) StatsByScale(ctx context.Context, userID int64) ([]ScaleCount, error) {
+func (r *UserRepository) StatsByScale(ctx context.Context, userID *uuid.UUID) ([]ScaleCount, error) {
 	const q = `
         SELECT sc.id, sc.value, COUNT(*)
         FROM models m
         JOIN scales sc ON sc.id = m.scale_id
-        WHERE m.user_id = $1
+        WHERE ($1::uuid IS NULL OR m.user_id = $1)
         GROUP BY sc.id, sc.value
         ORDER BY COUNT(*) DESC, sc.value`
 	rows, err := r.q.Query(ctx, q, userID)
@@ -170,11 +193,11 @@ func (r *UserRepository) StatsByScale(ctx context.Context, userID int64) ([]Scal
 	return out, rows.Err()
 }
 
-func (r *UserRepository) StatsByYear(ctx context.Context, userID int64) ([]YearCount, error) {
+func (r *UserRepository) StatsByYear(ctx context.Context, userID *uuid.UUID) ([]YearCount, error) {
 	const q = `
         SELECT EXTRACT(YEAR FROM created_at)::int, COUNT(*)
         FROM models
-        WHERE user_id = $1
+        WHERE ($1::uuid IS NULL OR user_id = $1)
         GROUP BY 1
         ORDER BY 1`
 	rows, err := r.q.Query(ctx, q, userID)

@@ -15,10 +15,11 @@ export function FeedPage() {
         page: Number(sp.get('page') || 1),
         limit: Number(sp.get('limit') || 10),
         sort: sp.get('sort') || 'created_at_desc',
-        category_id: sp.get('category_id') ? Number(sp.get('category_id')) : undefined,
-        subcategory_id: sp.get('subcategory_id') ? Number(sp.get('subcategory_id')) : undefined,
-        brand_id: sp.get('brand_id') ? Number(sp.get('brand_id')) : undefined,
-        scale_id: sp.get('scale_id') ? Number(sp.get('scale_id')) : undefined,
+        category_id: sp.get('category_id') || undefined,
+        subcategory_id: sp.get('subcategory_id') || undefined,
+        manufacturer_id: sp.get('manufacturer_id') || undefined,
+        marque_id: sp.get('marque_id') || undefined,
+        scale_id: sp.get('scale_id') || undefined,
         search: sp.get('search') || '',
     };
     const [filters, setFilters] = useState(initial);

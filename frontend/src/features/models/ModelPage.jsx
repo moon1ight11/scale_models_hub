@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { modelsApi } from '../../api/models.js';
@@ -11,6 +12,7 @@ export function ModelPage() {
     const nav = useNavigate();
     const qc = useQueryClient();
     const { user } = useAuth();
+    const [showDetails, setShowDetails] = useState(false);
 
     const {
         data: model,
@@ -57,10 +59,13 @@ export function ModelPage() {
 
     const isOwner = user && model.owner?.id === user.id;
     const paramDefs = params?.items || [];
-    const paramRows = paramDefs.map((p) => ({
-        ...p,
-        value: model.parameters?.[String(p.id)],
-    }));
+    const paramRows = paramDefs
+        .map((p) => ({
+            ...p,
+            value: model.parameters?.[String(p.id)],
+        }))
+        .filter((p) => p.value != null && p.value !== '');
+    const displayName = model.marque ? `${model.marque.name} ${model.name}` : model.name;
 
     return (
         <div className="container">
@@ -85,62 +90,90 @@ export function ModelPage() {
                 </div>
 
                 <div className="model-page__info">
-                    <h1 className="page-title">{model.name}</h1>
-                    {model.description && <p className="muted">{model.description}</p>}
+                    <h1 className="page-title">{displayName}</h1>
 
-                    <div className="kv">
-                        <div>
-                            <span className="muted">Категория</span>
-                            <div>{model.category?.name}</div>
-                        </div>
-                        <div>
-                            <span className="muted">Подкатегория</span>
-                            <div>{model.subcategory?.name}</div>
-                        </div>
-                        <div>
-                            <span className="muted">Марка</span>
+                    <div className="model-info-block">
+                        <div className="kv">
                             <div>
-                                {model.brand?.name}
-                                {model.brand?.country ? ` (${model.brand.country})` : ''}
+                                <span className="muted">Масштаб</span>
+                                <div>
+                                    {model.scale?.value ? (
+                                        <span
+                                            className="tag tag--red"
+                                            style={{
+                                                background: model.scale.color,
+                                                borderColor: model.scale.color,
+                                            }}
+                                        >
+                                            {model.scale.value}
+                                        </span>
+                                    ) : (
+                                        '—'
+                                    )}
+                                </div>
                             </div>
-                        </div>
-                        <div>
-                            <span className="muted">Масштаб</span>
-                            <div>{model.scale?.value}</div>
-                        </div>
-                        <div>
-                            <span className="muted">Владелец</span>
                             <div>
-                                {model.owner?.username}
-                                {model.owner?.city ? `, ${model.owner.city}` : ''}
+                                <span className="muted">Марка</span>
+                                <div>{model.marque?.name || '—'}</div>
                             </div>
-                        </div>
-                        <div>
-                            <span className="muted">Создано</span>
-                            <div>{new Date(model.created_at).toLocaleString()}</div>
+                            {paramRows.map((p) => (
+                                <div key={p.id}>
+                                    <span className="muted">
+                                        {p.name}
+                                        {p.unit ? `, ${p.unit}` : ''}
+                                    </span>
+                                    <div>{String(p.value)}</div>
+                                </div>
+                            ))}
                         </div>
                     </div>
 
-                    {paramRows.length > 0 && (
-                        <div className="params-block">
-                            <h2 className="sub-title">Параметры</h2>
-                            <div className="kv">
-                                {paramRows.map((p) => (
-                                    <div key={p.id}>
-                                        <span className="muted">
-                                            {p.name}
-                                            {p.unit ? `, ${p.unit}` : ''}
-                                        </span>
+                    {model.description && <p className="muted">{model.description}</p>}
+
+                    <div className="model-details">
+                        <button
+                            className="btn ghost"
+                            type="button"
+                            onClick={() => setShowDetails((v) => !v)}
+                        >
+                            Информация о модели {showDetails ? '▲' : '▼'}
+                        </button>
+
+                        {showDetails && (
+                            <div className="model-details__popover card">
+                                <div className="kv">
+                                    <div>
+                                        <span className="muted">Категория</span>
+                                        <div>{model.category?.name}</div>
+                                    </div>
+                                    <div>
+                                        <span className="muted">Подкатегория</span>
+                                        <div>{model.subcategory?.name}</div>
+                                    </div>
+                                    <div>
+                                        <span className="muted">Производитель</span>
                                         <div>
-                                            {p.value != null && p.value !== ''
-                                                ? String(p.value)
-                                                : '—'}
+                                            {model.manufacturer?.name}
+                                            {model.manufacturer?.country
+                                                ? ` (${model.manufacturer.country})`
+                                                : ''}
                                         </div>
                                     </div>
-                                ))}
+                                    <div>
+                                        <span className="muted">Владелец</span>
+                                        <div>
+                                            {model.owner?.username}
+                                            {model.owner?.city ? `, ${model.owner.city}` : ''}
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <span className="muted">Создано</span>
+                                        <div>{new Date(model.created_at).toLocaleString()}</div>
+                                    </div>
+                                </div>
                             </div>
-                        </div>
-                    )}
+                        )}
+                    </div>
 
                     {isOwner && (
                         <div className="model-page__actions">

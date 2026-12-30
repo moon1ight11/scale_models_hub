@@ -1,9 +1,13 @@
 package user_repo
 
-import "time"
+import (
+	"time"
+
+	"github.com/google/uuid"
+)
 
 type row struct {
-	ID           int64
+	ID           uuid.UUID
 	Username     string
 	Phone        *string
 	City         *string
@@ -14,20 +18,20 @@ type row struct {
 }
 
 type CategoryCount struct {
-	CategoryID   int64
+	CategoryID   uuid.UUID
 	CategoryName string
 	Count        int64
 }
 
 type SubcategoryCount struct {
-	SubcategoryID   int64
+	SubcategoryID   uuid.UUID
 	SubcategoryName string
 	CategoryName    string
 	Count           int64
 }
 
 type ScaleCount struct {
-	ScaleID    int64
+	ScaleID    uuid.UUID
 	ScaleValue string
 	Count      int64
 }

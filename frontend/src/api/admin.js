@@ -8,7 +8,9 @@ const crud = (base) => ({
 });
 
 export const adminApi = {
-    brands: crud('/admin/brands'),
+    stats: () => apiFetch('/admin/stats'),
+    manufacturers: crud('/admin/manufacturers'),
+    marques: crud('/admin/marques'),
     categories: crud('/admin/categories'),
     subcategories: crud('/admin/subcategories'),
     parameters: crud('/admin/parameters'),

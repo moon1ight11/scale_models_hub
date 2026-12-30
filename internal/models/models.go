@@ -1,6 +1,10 @@
 package models
 
-import "time"
+import (
+	"time"
+
+	"github.com/google/uuid"
+)
 
 type Role string
 
@@ -10,7 +14,7 @@ const (
 )
 
 type User struct {
-	ID           int64
+	ID           uuid.UUID
 	Username     string
 	Phone        *string
 	City         *string
@@ -21,15 +25,15 @@ type User struct {
 }
 
 type Category struct {
-	ID        int64
+	ID        uuid.UUID
 	Name      string
 	Slug      string
 	CreatedAt time.Time
 }
 
 type Subcategory struct {
-	ID         int64
-	CategoryID int64
+	ID         uuid.UUID
+	CategoryID uuid.UUID
 	Name       string
 	Slug       string
 	CreatedAt  time.Time
@@ -45,8 +49,8 @@ const (
 )
 
 type ParameterDef struct {
-	ID            int64
-	SubcategoryID int64
+	ID            uuid.UUID
+	SubcategoryID uuid.UUID
 	Name          string
 	Type          ParamType
 	Options       []string // nil если не enum
@@ -56,35 +60,44 @@ type ParameterDef struct {
 	SortOrder     int
 }
 
-type Brand struct {
-	ID         int64
-	CategoryID int64
+type Manufacturer struct {
+	ID         uuid.UUID
+	CategoryID uuid.UUID
 	Name       string
 	Country    *string
 }
 
+type Marque struct {
+	ID         uuid.UUID
+	CategoryID uuid.UUID
+	Name       string
+}
+
 type Scale struct {
-	ID    int64
+	ID    uuid.UUID
 	Value string
+	Ratio int
+	Color string
 }
 
 type Model struct {
-	ID            int64
-	UserID        int64
-	CategoryID    int64
-	SubcategoryID int64
-	BrandID       int64
-	ScaleID       int64
-	Name          string
-	Description   *string
-	Parameters    map[string]any
-	CreatedAt     time.Time
-	UpdatedAt     time.Time
+	ID             uuid.UUID
+	UserID         uuid.UUID
+	CategoryID     uuid.UUID
+	SubcategoryID  uuid.UUID
+	ManufacturerID uuid.UUID
+	MarqueID       *uuid.UUID
+	ScaleID        uuid.UUID
+	Name           string
+	Description    *string
+	Parameters     map[string]any
+	CreatedAt      time.Time
+	UpdatedAt      time.Time
 }
 
 type ModelImage struct {
-	ID        int64
-	ModelID   int64
+	ID        uuid.UUID
+	ModelID   uuid.UUID
 	FilePath  string
 	SortOrder int
 	CreatedAt time.Time

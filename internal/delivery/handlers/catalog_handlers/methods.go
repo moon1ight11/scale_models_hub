@@ -33,13 +33,13 @@ func (h *CatalogHandler) ListCategories(c *gin.Context) {
 // @Tags         catalog
 // @Security     CookieAuth
 // @Produce      json
-// @Param        id   path      int  true  "ID категории"
+// @Param        id   path      string  true  "ID категории (uuid)"
 // @Success      200  {object}  map[string]any
 // @Failure      400  {object}  httpx.ErrorResponse
 // @Failure      401  {object}  httpx.ErrorResponse
 // @Router       /categories/{id}/subcategories [get]
 func (h *CatalogHandler) ListSubcategories(c *gin.Context) {
-	catID, ok := httpx.ParseID(c, h.log, "id")
+	catID, ok := httpx.ParseUUID(c, h.log, "id")
 	if !ok {
 		return
 	}
@@ -60,13 +60,13 @@ func (h *CatalogHandler) ListSubcategories(c *gin.Context) {
 // @Tags         catalog
 // @Security     CookieAuth
 // @Produce      json
-// @Param        id   path      int  true  "ID подкатегории"
+// @Param        id   path      string  true  "ID подкатегории (uuid)"
 // @Success      200  {object}  map[string]any
 // @Failure      400  {object}  httpx.ErrorResponse
 // @Failure      401  {object}  httpx.ErrorResponse
 // @Router       /subcategories/{id}/parameters [get]
 func (h *CatalogHandler) ListParameters(c *gin.Context) {
-	subID, ok := httpx.ParseID(c, h.log, "id")
+	subID, ok := httpx.ParseUUID(c, h.log, "id")
 	if !ok {
 		return
 	}
@@ -82,18 +82,18 @@ func (h *CatalogHandler) ListParameters(c *gin.Context) {
 	httpx.OK(c, gin.H{"items": out})
 }
 
-// ListBrands godoc
-// @Summary      Марки категории
+// ListManufacturers godoc
+// @Summary      Производители категории
 // @Tags         catalog
 // @Security     CookieAuth
 // @Produce      json
-// @Param        category_id  query     int  true  "ID категории"
+// @Param        category_id  query     string  true  "ID категории (uuid)"
 // @Success      200          {object}  map[string]any
 // @Failure      400          {object}  httpx.ErrorResponse
 // @Failure      401          {object}  httpx.ErrorResponse
-// @Router       /brands [get]
-func (h *CatalogHandler) ListBrands(c *gin.Context) {
-	catID, ok := httpx.ParseQueryID(c, h.log, "category_id")
+// @Router       /manufacturers [get]
+func (h *CatalogHandler) ListManufacturers(c *gin.Context) {
+	catID, ok := httpx.ParseQueryUUID(c, h.log, "category_id")
 	if !ok {
 		return
 	}
@@ -102,14 +102,46 @@ func (h *CatalogHandler) ListBrands(c *gin.Context) {
 			map[string]any{"category_id": "required"}))
 		return
 	}
-	items, err := h.catalog.ListBrands(c.Request.Context(), *catID)
+	items, err := h.catalog.ListManufacturers(c.Request.Context(), *catID)
 	if err != nil {
 		httpx.RespondError(c, h.log, err)
 		return
 	}
 	out := make([]map[string]any, 0, len(items))
 	for _, x := range items {
-		out = append(out, httpx.BrandJSON(x))
+		out = append(out, httpx.ManufacturerJSON(x))
+	}
+	httpx.OK(c, gin.H{"items": out})
+}
+
+// ListMarques godoc
+// @Summary      Марки категории
+// @Tags         catalog
+// @Security     CookieAuth
+// @Produce      json
+// @Param        category_id  query     string  true  "ID категории (uuid)"
+// @Success      200          {object}  map[string]any
+// @Failure      400          {object}  httpx.ErrorResponse
+// @Failure      401          {object}  httpx.ErrorResponse
+// @Router       /marques [get]
+func (h *CatalogHandler) ListMarques(c *gin.Context) {
+	catID, ok := httpx.ParseQueryUUID(c, h.log, "category_id")
+	if !ok {
+		return
+	}
+	if catID == nil {
+		httpx.RespondError(c, h.log, apperr.Validation("category_id обязателен",
+			map[string]any{"category_id": "required"}))
+		return
+	}
+	items, err := h.catalog.ListMarques(c.Request.Context(), *catID)
+	if err != nil {
+		httpx.RespondError(c, h.log, err)
+		return
+	}
+	out := make([]map[string]any, 0, len(items))
+	for _, x := range items {
+		out = append(out, httpx.MarqueJSON(x))
 	}
 	httpx.OK(c, gin.H{"items": out})
 }

@@ -3,19 +3,23 @@ package model_service
 import (
 	"context"
 	"errors"
-	"fmt"
 	"scale_models_hub/internal/apperr"
 	"scale_models_hub/internal/models"
+
+	"github.com/google/uuid"
 )
 
-func (s *ModelService) validateRefs(ctx context.Context, categoryID, subcategoryID, brandID, scaleID int64) error {
-	if categoryID <= 0 || subcategoryID <= 0 || brandID <= 0 || scaleID <= 0 {
-		return apperr.Validation("обязательные поля: category_id, subcategory_id, brand_id, scale_id",
+func (s *ModelService) validateRefs(
+	ctx context.Context,
+	categoryID, subcategoryID, manufacturerID uuid.UUID,
+	marqueID *uuid.UUID,
+) error {
+	if categoryID == uuid.Nil || subcategoryID == uuid.Nil || manufacturerID == uuid.Nil {
+		return apperr.Validation("обязательные поля: category_id, subcategory_id, manufacturer_id",
 			map[string]any{
-				"category_id":    categoryID <= 0,
-				"subcategory_id": subcategoryID <= 0,
-				"brand_id":       brandID <= 0,
-				"scale_id":       scaleID <= 0,
+				"category_id":     categoryID == uuid.Nil,
+				"subcategory_id":  subcategoryID == uuid.Nil,
+				"manufacturer_id": manufacturerID == uuid.Nil,
 			})
 	}
 
@@ -29,14 +33,26 @@ func (s *ModelService) validateRefs(ctx context.Context, categoryID, subcategory
 			map[string]any{"subcategory_id": "category_mismatch"})
 	}
 
-	brand, err := s.brands.GetByID(ctx, brandID)
+	mf, err := s.manufacturers.GetByID(ctx, manufacturerID)
 	if err != nil {
-		return apperr.Validation("марка не найдена",
-			map[string]any{"brand_id": "not_found"})
+		return apperr.Validation("производитель не найден",
+			map[string]any{"manufacturer_id": "not_found"})
 	}
-	if brand.CategoryID != categoryID {
-		return apperr.Validation("марка не принадлежит категории",
-			map[string]any{"brand_id": "category_mismatch"})
+	if mf.CategoryID != categoryID {
+		return apperr.Validation("производитель не принадлежит категории",
+			map[string]any{"manufacturer_id": "category_mismatch"})
+	}
+
+	if marqueID != nil {
+		mq, err := s.marques.GetByID(ctx, *marqueID)
+		if err != nil {
+			return apperr.Validation("марка не найдена",
+				map[string]any{"marque_id": "not_found"})
+		}
+		if mq.CategoryID != categoryID {
+			return apperr.Validation("марка не принадлежит категории",
+				map[string]any{"marque_id": "category_mismatch"})
+		}
 	}
 
 	return nil
@@ -49,7 +65,7 @@ func validateParameters(defs []models.ParameterDef, params map[string]any) (map[
 
 	details := map[string]any{}
 	for _, d := range defs {
-		key := fmt.Sprintf("%d", d.ID)
+		key := d.ID.String()
 		v, ok := params[key]
 		if !ok {
 			if d.IsRequired {
@@ -72,7 +88,7 @@ func validateParameters(defs []models.ParameterDef, params map[string]any) (map[
 
 	known := make(map[string]struct{}, len(defs))
 	for _, d := range defs {
-		known[fmt.Sprintf("%d", d.ID)] = struct{}{}
+		known[d.ID.String()] = struct{}{}
 	}
 	extra := map[string]any{}
 	for k := range params {
@@ -86,7 +102,7 @@ func validateParameters(defs []models.ParameterDef, params map[string]any) (map[
 
 	out := make(map[string]any, len(defs))
 	for _, d := range defs {
-		key := fmt.Sprintf("%d", d.ID)
+		key := d.ID.String()
 		v, ok := params[key]
 		if !ok {
 			continue

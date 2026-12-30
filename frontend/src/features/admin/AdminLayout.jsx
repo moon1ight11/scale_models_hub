@@ -1,9 +1,11 @@
 import { NavLink, Outlet } from 'react-router-dom';
 
 const tabs = [
+    { to: 'stats', label: 'Статистика' },
     { to: 'categories', label: 'Категории' },
     { to: 'subcategories', label: 'Подкатегории' },
-    { to: 'brands', label: 'Марки' },
+    { to: 'manufacturers', label: 'Производители' },
+    { to: 'marques', label: 'Марки' },
     { to: 'parameters', label: 'Параметры' },
     { to: 'scales', label: 'Масштабы' },
 ];

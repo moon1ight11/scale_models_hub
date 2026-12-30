@@ -9,9 +9,10 @@ import (
 	"strings"
 
 	"github.com/gin-gonic/gin"
+	"github.com/google/uuid"
 )
 
-func ParseListFilter(c *gin.Context, log *logger.Logger, forceUserID *int64) (model_repo.ListFilter, bool) {
+func ParseListFilter(c *gin.Context, log *logger.Logger, forceUserID *uuid.UUID) (model_repo.ListFilter, bool) {
 	page, limit, ok := httpx.ParsePagination(c, log)
 	if !ok {
 		return model_repo.ListFilter{}, false
@@ -23,22 +24,27 @@ func ParseListFilter(c *gin.Context, log *logger.Logger, forceUserID *int64) (mo
 		Search: strings.TrimSpace(c.Query("search")),
 	}
 
-	if v, ok := httpx.ParseQueryID(c, log, "category_id"); !ok {
+	if v, ok := httpx.ParseQueryUUID(c, log, "category_id"); !ok {
 		return model_repo.ListFilter{}, false
 	} else {
 		f.CategoryID = v
 	}
-	if v, ok := httpx.ParseQueryID(c, log, "subcategory_id"); !ok {
+	if v, ok := httpx.ParseQueryUUID(c, log, "subcategory_id"); !ok {
 		return model_repo.ListFilter{}, false
 	} else {
 		f.SubcategoryID = v
 	}
-	if v, ok := httpx.ParseQueryID(c, log, "brand_id"); !ok {
+	if v, ok := httpx.ParseQueryUUID(c, log, "manufacturer_id"); !ok {
 		return model_repo.ListFilter{}, false
 	} else {
-		f.BrandID = v
+		f.ManufacturerID = v
 	}
-	if v, ok := httpx.ParseQueryID(c, log, "scale_id"); !ok {
+	if v, ok := httpx.ParseQueryUUID(c, log, "marque_id"); !ok {
+		return model_repo.ListFilter{}, false
+	} else {
+		f.MarqueID = v
+	}
+	if v, ok := httpx.ParseQueryUUID(c, log, "scale_id"); !ok {
 		return model_repo.ListFilter{}, false
 	} else {
 		f.ScaleID = v
@@ -48,8 +54,8 @@ func ParseListFilter(c *gin.Context, log *logger.Logger, forceUserID *int64) (mo
 		f.UserID = forceUserID
 	}
 
-	exact := map[int64]any{}
-	ranges := map[int64]model_repo.Range{}
+	exact := map[string]any{}
+	ranges := map[string]model_repo.Range{}
 
 	for key, vals := range c.Request.URL.Query() {
 		if !strings.HasPrefix(key, "param_") {
@@ -63,8 +69,8 @@ func ParseListFilter(c *gin.Context, log *logger.Logger, forceUserID *int64) (mo
 
 		switch {
 		case strings.HasSuffix(rest, "_from"):
-			pid, err := strconv.ParseInt(strings.TrimSuffix(rest, "_from"), 10, 64)
-			if err != nil || pid <= 0 {
+			pid, err := uuid.Parse(strings.TrimSuffix(rest, "_from"))
+			if err != nil {
 				httpx.RespondError(c, log, apperr.Validation("некорректный параметр "+key,
 					map[string]any{key: "invalid_id"}))
 				return model_repo.ListFilter{}, false
@@ -75,13 +81,13 @@ func ParseListFilter(c *gin.Context, log *logger.Logger, forceUserID *int64) (mo
 					map[string]any{key: "invalid_number"}))
 				return model_repo.ListFilter{}, false
 			}
-			r := ranges[pid]
+			r := ranges[pid.String()]
 			r.From = &num
-			ranges[pid] = r
+			ranges[pid.String()] = r
 
 		case strings.HasSuffix(rest, "_to"):
-			pid, err := strconv.ParseInt(strings.TrimSuffix(rest, "_to"), 10, 64)
-			if err != nil || pid <= 0 {
+			pid, err := uuid.Parse(strings.TrimSuffix(rest, "_to"))
+			if err != nil {
 				httpx.RespondError(c, log, apperr.Validation("некорректный параметр "+key,
 					map[string]any{key: "invalid_id"}))
 				return model_repo.ListFilter{}, false
@@ -92,24 +98,24 @@ func ParseListFilter(c *gin.Context, log *logger.Logger, forceUserID *int64) (mo
 					map[string]any{key: "invalid_number"}))
 				return model_repo.ListFilter{}, false
 			}
-			r := ranges[pid]
+			r := ranges[pid.String()]
 			r.To = &num
-			ranges[pid] = r
+			ranges[pid.String()] = r
 
 		default:
-			pid, err := strconv.ParseInt(rest, 10, 64)
-			if err != nil || pid <= 0 {
+			pid, err := uuid.Parse(rest)
+			if err != nil {
 				httpx.RespondError(c, log, apperr.Validation("некорректный параметр "+key,
 					map[string]any{key: "invalid_id"}))
 				return model_repo.ListFilter{}, false
 			}
 			switch val {
 			case "true":
-				exact[pid] = true
+				exact[pid.String()] = true
 			case "false":
-				exact[pid] = false
+				exact[pid.String()] = false
 			default:
-				exact[pid] = val
+				exact[pid.String()] = val
 			}
 		}
 	}

@@ -62,7 +62,8 @@ func NewRouter(a *app.App) *gin.Engine {
 		protected.GET("/categories", a.Catalog.ListCategories)
 		protected.GET("/categories/:id/subcategories", a.Catalog.ListSubcategories)
 		protected.GET("/subcategories/:id/parameters", a.Catalog.ListParameters)
-		protected.GET("/brands", a.Catalog.ListBrands)
+		protected.GET("/manufacturers", a.Catalog.ListManufacturers)
+		protected.GET("/marques", a.Catalog.ListMarques)
 		protected.GET("/scales", a.Catalog.ListScales)
 
 		protected.GET("/models", a.Models.List)
@@ -81,12 +82,15 @@ func NewRouter(a *app.App) *gin.Engine {
 
 		protected.GET("/users/me", a.Users.Me)
 		protected.PUT("/users/me", a.Users.UpdateMe)
+		protected.PUT("/users/me/password", a.Users.ChangePassword)
 		protected.GET("/users/me/stats", a.Users.Stats)
 		protected.GET("/users/me/models", a.Users.MyModels)
 
 		adminGroup := protected.Group("/admin")
 		adminGroup.Use(middleware.RequireAdmin())
 		{
+			adminGroup.GET("/stats", a.Admin.Stats)
+
 			adminGroup.POST("/categories", a.Admin.CreateCategory)
 			adminGroup.PUT("/categories/:id", a.Admin.UpdateCategory)
 			adminGroup.DELETE("/categories/:id", a.Admin.DeleteCategory)
@@ -99,9 +103,13 @@ func NewRouter(a *app.App) *gin.Engine {
 			adminGroup.PUT("/parameters/:id", a.Admin.UpdateParameter)
 			adminGroup.DELETE("/parameters/:id", a.Admin.DeleteParameter)
 
-			adminGroup.POST("/brands", a.Admin.CreateBrand)
-			adminGroup.PUT("/brands/:id", a.Admin.UpdateBrand)
-			adminGroup.DELETE("/brands/:id", a.Admin.DeleteBrand)
+			adminGroup.POST("/manufacturers", a.Admin.CreateManufacturer)
+			adminGroup.PUT("/manufacturers/:id", a.Admin.UpdateManufacturer)
+			adminGroup.DELETE("/manufacturers/:id", a.Admin.DeleteManufacturer)
+
+			adminGroup.POST("/marques", a.Admin.CreateMarque)
+			adminGroup.PUT("/marques/:id", a.Admin.UpdateMarque)
+			adminGroup.DELETE("/marques/:id", a.Admin.DeleteMarque)
 
 			adminGroup.POST("/scales", a.Admin.CreateScale)
 			adminGroup.PUT("/scales/:id", a.Admin.UpdateScale)

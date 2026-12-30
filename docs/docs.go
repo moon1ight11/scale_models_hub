@@ -23,203 +23,6 @@ const docTemplate = `{
     "host": "{{.Host}}",
     "basePath": "{{.BasePath}}",
     "paths": {
-        "/admin/brands": {
-            "post": {
-                "security": [
-                    {
-                        "CookieAuth": []
-                    },
-                    {
-                        "CSRFHeader": []
-                    }
-                ],
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "admin"
-                ],
-                "summary": "Создать марку",
-                "parameters": [
-                    {
-                        "description": "Марка",
-                        "name": "body",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/internal_delivery_handlers_admin.brandRequest"
-                        }
-                    }
-                ],
-                "responses": {
-                    "201": {
-                        "description": "Created",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "$ref": "#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse"
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized",
-                        "schema": {
-                            "$ref": "#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse"
-                        }
-                    },
-                    "403": {
-                        "description": "Forbidden",
-                        "schema": {
-                            "$ref": "#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse"
-                        }
-                    },
-                    "409": {
-                        "description": "Conflict",
-                        "schema": {
-                            "$ref": "#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/admin/brands/{id}": {
-            "put": {
-                "security": [
-                    {
-                        "CookieAuth": []
-                    },
-                    {
-                        "CSRFHeader": []
-                    }
-                ],
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "admin"
-                ],
-                "summary": "Обновить марку",
-                "parameters": [
-                    {
-                        "type": "integer",
-                        "description": "ID марки",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    },
-                    {
-                        "description": "Марка",
-                        "name": "body",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/internal_delivery_handlers_admin.brandRequest"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "$ref": "#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse"
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized",
-                        "schema": {
-                            "$ref": "#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse"
-                        }
-                    },
-                    "403": {
-                        "description": "Forbidden",
-                        "schema": {
-                            "$ref": "#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse"
-                        }
-                    },
-                    "404": {
-                        "description": "Not Found",
-                        "schema": {
-                            "$ref": "#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse"
-                        }
-                    },
-                    "409": {
-                        "description": "Conflict",
-                        "schema": {
-                            "$ref": "#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse"
-                        }
-                    }
-                }
-            },
-            "delete": {
-                "security": [
-                    {
-                        "CookieAuth": []
-                    },
-                    {
-                        "CSRFHeader": []
-                    }
-                ],
-                "tags": [
-                    "admin"
-                ],
-                "summary": "Удалить марку",
-                "parameters": [
-                    {
-                        "type": "integer",
-                        "description": "ID марки",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "204": {
-                        "description": "No Content"
-                    },
-                    "401": {
-                        "description": "Unauthorized",
-                        "schema": {
-                            "$ref": "#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse"
-                        }
-                    },
-                    "403": {
-                        "description": "Forbidden",
-                        "schema": {
-                            "$ref": "#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse"
-                        }
-                    },
-                    "404": {
-                        "description": "Not Found",
-                        "schema": {
-                            "$ref": "#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse"
-                        }
-                    },
-                    "409": {
-                        "description": "Conflict",
-                        "schema": {
-                            "$ref": "#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
         "/admin/categories": {
             "post": {
                 "security": [
@@ -247,7 +50,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/internal_delivery_handlers_admin.categoryRequest"
+                            "$ref": "#/definitions/internal_delivery_handlers_admin_handlers.categoryRequest"
                         }
                     }
                 ],
@@ -308,8 +111,8 @@ const docTemplate = `{
                 "summary": "Обновить категорию",
                 "parameters": [
                     {
-                        "type": "integer",
-                        "description": "ID категории",
+                        "type": "string",
+                        "description": "ID категории (uuid)",
                         "name": "id",
                         "in": "path",
                         "required": true
@@ -320,7 +123,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/internal_delivery_handlers_admin.categoryRequest"
+                            "$ref": "#/definitions/internal_delivery_handlers_admin_handlers.categoryRequest"
                         }
                     }
                 ],
@@ -379,8 +182,402 @@ const docTemplate = `{
                 "summary": "Удалить категорию",
                 "parameters": [
                     {
-                        "type": "integer",
-                        "description": "ID категории",
+                        "type": "string",
+                        "description": "ID категории (uuid)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/manufacturers": {
+            "post": {
+                "security": [
+                    {
+                        "CookieAuth": []
+                    },
+                    {
+                        "CSRFHeader": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Создать производителя",
+                "parameters": [
+                    {
+                        "description": "Производитель",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_delivery_handlers_admin_handlers.manufacturerRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/manufacturers/{id}": {
+            "put": {
+                "security": [
+                    {
+                        "CookieAuth": []
+                    },
+                    {
+                        "CSRFHeader": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Обновить производителя",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID производителя (uuid)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Производитель",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_delivery_handlers_admin_handlers.manufacturerRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "CookieAuth": []
+                    },
+                    {
+                        "CSRFHeader": []
+                    }
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Удалить производителя",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID производителя (uuid)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/marques": {
+            "post": {
+                "security": [
+                    {
+                        "CookieAuth": []
+                    },
+                    {
+                        "CSRFHeader": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Создать марку",
+                "parameters": [
+                    {
+                        "description": "Марка",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_delivery_handlers_admin_handlers.marqueRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/marques/{id}": {
+            "put": {
+                "security": [
+                    {
+                        "CookieAuth": []
+                    },
+                    {
+                        "CSRFHeader": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Обновить марку",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID марки (uuid)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Марка",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_delivery_handlers_admin_handlers.marqueRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "CookieAuth": []
+                    },
+                    {
+                        "CSRFHeader": []
+                    }
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Удалить марку",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID марки (uuid)",
                         "name": "id",
                         "in": "path",
                         "required": true
@@ -444,7 +641,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/internal_delivery_handlers_admin.parameterRequest"
+                            "$ref": "#/definitions/internal_delivery_handlers_admin_handlers.parameterRequest"
                         }
                     }
                 ],
@@ -505,8 +702,8 @@ const docTemplate = `{
                 "summary": "Обновить параметр",
                 "parameters": [
                     {
-                        "type": "integer",
-                        "description": "ID параметра",
+                        "type": "string",
+                        "description": "ID параметра (uuid)",
                         "name": "id",
                         "in": "path",
                         "required": true
@@ -517,7 +714,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/internal_delivery_handlers_admin.parameterRequest"
+                            "$ref": "#/definitions/internal_delivery_handlers_admin_handlers.parameterRequest"
                         }
                     }
                 ],
@@ -577,8 +774,8 @@ const docTemplate = `{
                 "summary": "Удалить параметр",
                 "parameters": [
                     {
-                        "type": "integer",
-                        "description": "ID параметра",
+                        "type": "string",
+                        "description": "ID параметра (uuid)",
                         "name": "id",
                         "in": "path",
                         "required": true
@@ -636,7 +833,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/internal_delivery_handlers_admin.scaleRequest"
+                            "$ref": "#/definitions/internal_delivery_handlers_admin_handlers.scaleRequest"
                         }
                     }
                 ],
@@ -697,8 +894,8 @@ const docTemplate = `{
                 "summary": "Обновить масштаб",
                 "parameters": [
                     {
-                        "type": "integer",
-                        "description": "ID масштаба",
+                        "type": "string",
+                        "description": "ID масштаба (uuid)",
                         "name": "id",
                         "in": "path",
                         "required": true
@@ -709,7 +906,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/internal_delivery_handlers_admin.scaleRequest"
+                            "$ref": "#/definitions/internal_delivery_handlers_admin_handlers.scaleRequest"
                         }
                     }
                 ],
@@ -768,8 +965,8 @@ const docTemplate = `{
                 "summary": "Удалить масштаб",
                 "parameters": [
                     {
-                        "type": "integer",
-                        "description": "ID масштаба",
+                        "type": "string",
+                        "description": "ID масштаба (uuid)",
                         "name": "id",
                         "in": "path",
                         "required": true
@@ -833,7 +1030,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/internal_delivery_handlers_admin.subcategoryRequest"
+                            "$ref": "#/definitions/internal_delivery_handlers_admin_handlers.subcategoryRequest"
                         }
                     }
                 ],
@@ -894,8 +1091,8 @@ const docTemplate = `{
                 "summary": "Обновить подкатегорию",
                 "parameters": [
                     {
-                        "type": "integer",
-                        "description": "ID подкатегории",
+                        "type": "string",
+                        "description": "ID подкатегории (uuid)",
                         "name": "id",
                         "in": "path",
                         "required": true
@@ -906,7 +1103,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/internal_delivery_handlers_admin.subcategoryRequest"
+                            "$ref": "#/definitions/internal_delivery_handlers_admin_handlers.subcategoryRequest"
                         }
                     }
                 ],
@@ -965,8 +1162,8 @@ const docTemplate = `{
                 "summary": "Удалить подкатегорию",
                 "parameters": [
                     {
-                        "type": "integer",
-                        "description": "ID подкатегории",
+                        "type": "string",
+                        "description": "ID подкатегории (uuid)",
                         "name": "id",
                         "in": "path",
                         "required": true
@@ -1023,7 +1220,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/internal_delivery_handlers_auth.loginRequest"
+                            "$ref": "#/definitions/internal_delivery_handlers_auth_handlers.loginRequest"
                         }
                     }
                 ],
@@ -1141,7 +1338,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/internal_delivery_handlers_auth.registerRequest"
+                            "$ref": "#/definitions/internal_delivery_handlers_auth_handlers.registerRequest"
                         }
                     }
                 ],
@@ -1161,52 +1358,6 @@ const docTemplate = `{
                     },
                     "409": {
                         "description": "Conflict",
-                        "schema": {
-                            "$ref": "#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/brands": {
-            "get": {
-                "security": [
-                    {
-                        "CookieAuth": []
-                    }
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "catalog"
-                ],
-                "summary": "Марки категории",
-                "parameters": [
-                    {
-                        "type": "integer",
-                        "description": "ID категории",
-                        "name": "category_id",
-                        "in": "query",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "$ref": "#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse"
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized",
                         "schema": {
                             "$ref": "#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse"
                         }
@@ -1261,8 +1412,8 @@ const docTemplate = `{
                 "summary": "Подкатегории категории",
                 "parameters": [
                     {
-                        "type": "integer",
-                        "description": "ID категории",
+                        "type": "string",
+                        "description": "ID категории (uuid)",
                         "name": "id",
                         "in": "path",
                         "required": true
@@ -1318,6 +1469,98 @@ const docTemplate = `{
                 }
             }
         },
+        "/manufacturers": {
+            "get": {
+                "security": [
+                    {
+                        "CookieAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "catalog"
+                ],
+                "summary": "Производители категории",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID категории (uuid)",
+                        "name": "category_id",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/marques": {
+            "get": {
+                "security": [
+                    {
+                        "CookieAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "catalog"
+                ],
+                "summary": "Марки категории",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID категории (uuid)",
+                        "name": "category_id",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/models": {
             "get": {
                 "security": [
@@ -1361,26 +1604,32 @@ const docTemplate = `{
                         "in": "query"
                     },
                     {
-                        "type": "integer",
-                        "description": "ID категории",
+                        "type": "string",
+                        "description": "ID категории (uuid)",
                         "name": "category_id",
                         "in": "query"
                     },
                     {
-                        "type": "integer",
-                        "description": "ID подкатегории",
+                        "type": "string",
+                        "description": "ID подкатегории (uuid)",
                         "name": "subcategory_id",
                         "in": "query"
                     },
                     {
-                        "type": "integer",
-                        "description": "ID марки",
-                        "name": "brand_id",
+                        "type": "string",
+                        "description": "ID производителя (uuid)",
+                        "name": "manufacturer_id",
                         "in": "query"
                     },
                     {
-                        "type": "integer",
-                        "description": "ID масштаба",
+                        "type": "string",
+                        "description": "ID марки (uuid)",
+                        "name": "marque_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "ID масштаба (uuid)",
                         "name": "scale_id",
                         "in": "query"
                     },
@@ -1439,7 +1688,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/internal_delivery_handlers_models.modelRequest"
+                            "$ref": "#/definitions/internal_delivery_handlers_models_handlers.modelRequest"
                         }
                     }
                 ],
@@ -1488,8 +1737,8 @@ const docTemplate = `{
                 "summary": "Модель по ID",
                 "parameters": [
                     {
-                        "type": "integer",
-                        "description": "ID модели",
+                        "type": "string",
+                        "description": "ID модели (uuid)",
                         "name": "id",
                         "in": "path",
                         "required": true
@@ -1544,8 +1793,8 @@ const docTemplate = `{
                 "summary": "Обновить модель",
                 "parameters": [
                     {
-                        "type": "integer",
-                        "description": "ID модели",
+                        "type": "string",
+                        "description": "ID модели (uuid)",
                         "name": "id",
                         "in": "path",
                         "required": true
@@ -1556,7 +1805,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/internal_delivery_handlers_models.modelRequest"
+                            "$ref": "#/definitions/internal_delivery_handlers_models_handlers.modelRequest"
                         }
                     }
                 ],
@@ -1610,8 +1859,8 @@ const docTemplate = `{
                 "summary": "Удалить модель",
                 "parameters": [
                     {
-                        "type": "integer",
-                        "description": "ID модели",
+                        "type": "string",
+                        "description": "ID модели (uuid)",
                         "name": "id",
                         "in": "path",
                         "required": true
@@ -1665,8 +1914,8 @@ const docTemplate = `{
                 "summary": "Загрузить фото",
                 "parameters": [
                     {
-                        "type": "integer",
-                        "description": "ID модели",
+                        "type": "string",
+                        "description": "ID модели (uuid)",
                         "name": "id",
                         "in": "path",
                         "required": true
@@ -1742,15 +1991,15 @@ const docTemplate = `{
                 "summary": "Удалить фото",
                 "parameters": [
                     {
-                        "type": "integer",
-                        "description": "ID модели",
+                        "type": "string",
+                        "description": "ID модели (uuid)",
                         "name": "id",
                         "in": "path",
                         "required": true
                     },
                     {
-                        "type": "integer",
-                        "description": "ID фото",
+                        "type": "string",
+                        "description": "ID фото (uuid)",
                         "name": "image_id",
                         "in": "path",
                         "required": true
@@ -1828,8 +2077,8 @@ const docTemplate = `{
                 "summary": "Параметры подкатегории",
                 "parameters": [
                     {
-                        "type": "integer",
-                        "description": "ID подкатегории",
+                        "type": "string",
+                        "description": "ID подкатегории (uuid)",
                         "name": "id",
                         "in": "path",
                         "required": true
@@ -1914,7 +2163,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/internal_delivery_handlers_users.updateRequest"
+                            "$ref": "#/definitions/internal_delivery_handlers_users_handlers.updateRequest"
                         }
                     }
                 ],
@@ -2068,21 +2317,7 @@ const docTemplate = `{
         }
     },
     "definitions": {
-        "internal_delivery_handlers_admin.brandRequest": {
-            "type": "object",
-            "properties": {
-                "category_id": {
-                    "type": "integer"
-                },
-                "country": {
-                    "type": "string"
-                },
-                "name": {
-                    "type": "string"
-                }
-            }
-        },
-        "internal_delivery_handlers_admin.categoryRequest": {
+        "internal_delivery_handlers_admin_handlers.categoryRequest": {
             "type": "object",
             "properties": {
                 "name": {
@@ -2093,7 +2328,32 @@ const docTemplate = `{
                 }
             }
         },
-        "internal_delivery_handlers_admin.parameterRequest": {
+        "internal_delivery_handlers_admin_handlers.manufacturerRequest": {
+            "type": "object",
+            "properties": {
+                "category_id": {
+                    "type": "string"
+                },
+                "country": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "internal_delivery_handlers_admin_handlers.marqueRequest": {
+            "type": "object",
+            "properties": {
+                "category_id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "internal_delivery_handlers_admin_handlers.parameterRequest": {
             "type": "object",
             "properties": {
                 "is_filterable": {
@@ -2115,7 +2375,7 @@ const docTemplate = `{
                     "type": "integer"
                 },
                 "subcategory_id": {
-                    "type": "integer"
+                    "type": "string"
                 },
                 "type": {
                     "type": "string"
@@ -2125,19 +2385,22 @@ const docTemplate = `{
                 }
             }
         },
-        "internal_delivery_handlers_admin.scaleRequest": {
+        "internal_delivery_handlers_admin_handlers.scaleRequest": {
             "type": "object",
             "properties": {
+                "color": {
+                    "type": "string"
+                },
                 "value": {
                     "type": "string"
                 }
             }
         },
-        "internal_delivery_handlers_admin.subcategoryRequest": {
+        "internal_delivery_handlers_admin_handlers.subcategoryRequest": {
             "type": "object",
             "properties": {
                 "category_id": {
-                    "type": "integer"
+                    "type": "string"
                 },
                 "name": {
                     "type": "string"
@@ -2147,7 +2410,7 @@ const docTemplate = `{
                 }
             }
         },
-        "internal_delivery_handlers_auth.loginRequest": {
+        "internal_delivery_handlers_auth_handlers.loginRequest": {
             "type": "object",
             "required": [
                 "password",
@@ -2162,7 +2425,7 @@ const docTemplate = `{
                 }
             }
         },
-        "internal_delivery_handlers_auth.registerRequest": {
+        "internal_delivery_handlers_auth_handlers.registerRequest": {
             "type": "object",
             "required": [
                 "confirm_password",
@@ -2187,16 +2450,19 @@ const docTemplate = `{
                 }
             }
         },
-        "internal_delivery_handlers_models.modelRequest": {
+        "internal_delivery_handlers_models_handlers.modelRequest": {
             "type": "object",
             "properties": {
-                "brand_id": {
-                    "type": "integer"
-                },
                 "category_id": {
-                    "type": "integer"
+                    "type": "string"
                 },
                 "description": {
+                    "type": "string"
+                },
+                "manufacturer_id": {
+                    "type": "string"
+                },
+                "marque_id": {
                     "type": "string"
                 },
                 "name": {
@@ -2207,14 +2473,14 @@ const docTemplate = `{
                     "additionalProperties": {}
                 },
                 "scale_id": {
-                    "type": "integer"
+                    "type": "string"
                 },
                 "subcategory_id": {
-                    "type": "integer"
+                    "type": "string"
                 }
             }
         },
-        "internal_delivery_handlers_users.updateRequest": {
+        "internal_delivery_handlers_users_handlers.updateRequest": {
             "type": "object",
             "properties": {
                 "city": {

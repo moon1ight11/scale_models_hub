@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/gin-gonic/gin"
+	"github.com/google/uuid"
 )
 
 const (
@@ -64,12 +65,12 @@ func RequireAdmin() gin.HandlerFunc {
 	}
 }
 
-func UserIDFrom(c *gin.Context) (int64, bool) {
+func UserIDFrom(c *gin.Context) (uuid.UUID, bool) {
 	v, ok := c.Get(CtxKeyUserID)
 	if !ok {
-		return 0, false
+		return uuid.Nil, false
 	}
-	id, ok := v.(int64)
+	id, ok := v.(uuid.UUID)
 	return id, ok
 }
 

@@ -7,7 +7,11 @@ export function AdminFormModal({ title, fields, initial, error, isSaving, onCanc
             let init = initial?.[f.name];
             if (f.type === 'array') init = (init || []).join(', ');
             if (f.type === 'checkbox') init = !!init;
-            if (init === undefined || init === null) init = f.type === 'checkbox' ? false : '';
+            if (init === undefined || init === null || init === '') {
+                if (f.type === 'checkbox') init = false;
+                else if (f.type === 'color') init = '#64748b';
+                else init = '';
+            }
             v[f.name] = init;
         }
         return v;
@@ -63,6 +67,13 @@ export function AdminFormModal({ title, fields, initial, error, isSaving, onCanc
                                     </option>
                                 ))}
                             </select>
+                        ) : f.type === 'color' ? (
+                            <input
+                                className="input"
+                                type="color"
+                                value={values[f.name] || '#64748b'}
+                                onChange={(e) => set(f.name, e.target.value)}
+                            />
                         ) : (
                             <input
                                 className="input"

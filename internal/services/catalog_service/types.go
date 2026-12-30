@@ -1,6 +1,10 @@
 package catalog_service
 
-import "scale_models_hub/internal/models"
+import (
+	"scale_models_hub/internal/models"
+
+	"github.com/google/uuid"
+)
 
 type CategoryInput struct {
 	Name string
@@ -8,13 +12,13 @@ type CategoryInput struct {
 }
 
 type SubcategoryInput struct {
-	CategoryID int64
+	CategoryID uuid.UUID
 	Name       string
 	Slug       string
 }
 
 type ParameterInput struct {
-	SubcategoryID int64
+	SubcategoryID uuid.UUID
 	Name          string
 	Type          models.ParamType
 	Options       []string
@@ -24,12 +28,18 @@ type ParameterInput struct {
 	SortOrder     *int
 }
 
-type BrandInput struct {
-	CategoryID int64
+type ManufacturerInput struct {
+	CategoryID uuid.UUID
 	Name       string
 	Country    *string
 }
 
+type MarqueInput struct {
+	CategoryID uuid.UUID
+	Name       string
+}
+
 type ScaleInput struct {
 	Value string
+	Color string
 }

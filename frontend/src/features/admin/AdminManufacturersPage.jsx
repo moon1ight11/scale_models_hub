@@ -4,7 +4,7 @@ import { catalogApi } from '../../api/catalog.js';
 import { adminApi } from '../../api/admin.js';
 import { AdminTable } from './AdminTable.jsx';
 
-export function AdminBrandsPage() {
+export function AdminManufacturersPage() {
     const qc = useQueryClient();
     const { data: cats } = useQuery({
         queryKey: ['categories'],
@@ -14,27 +14,27 @@ export function AdminBrandsPage() {
     const [categoryId, setCategoryId] = useState('');
 
     const { data, isLoading, isError, error } = useQuery({
-        queryKey: ['brands', categoryId],
-        queryFn: () => catalogApi.brands(categoryId),
+        queryKey: ['manufacturers', categoryId],
+        queryFn: () => catalogApi.manufacturers(categoryId),
         enabled: !!categoryId,
         staleTime: 0,
     });
 
     const invalidate = () => {
-        qc.invalidateQueries({ queryKey: ['brands', categoryId] });
-        qc.invalidateQueries({ queryKey: ['brands'] });
+        qc.invalidateQueries({ queryKey: ['manufacturers', categoryId] });
+        qc.invalidateQueries({ queryKey: ['manufacturers'] });
     };
 
     const createMut = useMutation({
-        mutationFn: (p) => adminApi.brands.create(p),
+        mutationFn: (p) => adminApi.manufacturers.create(p),
         onSuccess: invalidate,
     });
     const updateMut = useMutation({
-        mutationFn: ({ id, p }) => adminApi.brands.update(id, p),
+        mutationFn: ({ id, p }) => adminApi.manufacturers.update(id, p),
         onSuccess: invalidate,
     });
     const removeMut = useMutation({
-        mutationFn: (id) => adminApi.brands.remove(id),
+        mutationFn: (id) => adminApi.manufacturers.remove(id),
         onSuccess: invalidate,
     });
 
@@ -69,10 +69,10 @@ export function AdminBrandsPage() {
             </div>
 
             {!categoryId ? (
-                <div className="card muted">Выберите категорию, чтобы увидеть марки</div>
+                <div className="card muted">Выберите категорию, чтобы увидеть производителей</div>
             ) : (
                 <AdminTable
-                    title="Марки"
+                    title="Производители"
                     rows={data?.items}
                     isLoading={isLoading}
                     error={isError ? error : null}

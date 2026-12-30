@@ -8,8 +8,15 @@ type UpdateInput struct {
 	City     *string // nil = не менять; "" = очистить (NULL)
 }
 
+type ChangePasswordInput struct {
+	CurrentPassword string
+	NewPassword     string
+	ConfirmPassword string
+}
+
 type Stats struct {
 	TotalModels   int64
+	TotalUsers    int64 // только для глобальной статистики (админ)
 	ByCategory    []user_repo.CategoryCount
 	BySubcategory []user_repo.SubcategoryCount
 	ByScale       []user_repo.ScaleCount

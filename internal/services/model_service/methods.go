@@ -10,6 +10,7 @@ import (
 	"scale_models_hub/internal/utils/validator"
 	"strings"
 
+	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 )
 
@@ -17,12 +18,12 @@ func (s *ModelService) List(ctx context.Context, f model_repo.ListFilter) ([]mod
 	return s.models.List(ctx, f)
 }
 
-func (s *ModelService) GetByID(ctx context.Context, id int64) (model_repo.ModelWithRefs, error) {
+func (s *ModelService) GetByID(ctx context.Context, id uuid.UUID) (model_repo.ModelWithRefs, error) {
 	return s.models.GetByID(ctx, id)
 }
 
 func (s *ModelService) Create(ctx context.Context, in CreateInput) (models.Model, error) {
-	if err := s.validateRefs(ctx, in.CategoryID, in.SubcategoryID, in.BrandID, in.ScaleID); err != nil {
+	if err := s.validateRefs(ctx, in.CategoryID, in.SubcategoryID, in.ManufacturerID, in.MarqueID); err != nil {
 		return models.Model{}, err
 	}
 	if err := validator.ModelName(in.Name); err != nil {
@@ -46,14 +47,15 @@ func (s *ModelService) Create(ctx context.Context, in CreateInput) (models.Model
 	desc := validator.NormalizeOptional(in.Description)
 
 	m, err := s.models.Create(ctx, model_repo.CreateInput{
-		UserID:        in.UserID,
-		CategoryID:    in.CategoryID,
-		SubcategoryID: in.SubcategoryID,
-		BrandID:       in.BrandID,
-		ScaleID:       in.ScaleID,
-		Name:          strings.TrimSpace(in.Name),
-		Description:   desc,
-		Parameters:    cleaned,
+		UserID:         in.UserID,
+		CategoryID:     in.CategoryID,
+		SubcategoryID:  in.SubcategoryID,
+		ManufacturerID: in.ManufacturerID,
+		MarqueID:       in.MarqueID,
+		ScaleID:        in.ScaleID,
+		Name:           strings.TrimSpace(in.Name),
+		Description:    desc,
+		Parameters:     cleaned,
 	})
 	if err != nil {
 		return models.Model{}, err
@@ -61,7 +63,7 @@ func (s *ModelService) Create(ctx context.Context, in CreateInput) (models.Model
 	return m, nil
 }
 
-func (s *ModelService) Update(ctx context.Context, modelID, actorID int64, isAdmin bool, in UpdateInput) (models.Model, error) {
+func (s *ModelService) Update(ctx context.Context, modelID, actorID uuid.UUID, isAdmin bool, in UpdateInput) (models.Model, error) {
 	cur, err := s.models.GetByID(ctx, modelID)
 	if err != nil {
 		return models.Model{}, err
@@ -78,16 +80,16 @@ func (s *ModelService) Update(ctx context.Context, modelID, actorID int64, isAdm
 	if in.SubcategoryID != nil {
 		newSub = *in.SubcategoryID
 	}
-	newBrand := cur.Model.BrandID
-	if in.BrandID != nil {
-		newBrand = *in.BrandID
+	newManufacturer := cur.Model.ManufacturerID
+	if in.ManufacturerID != nil {
+		newManufacturer = *in.ManufacturerID
 	}
-	newScale := cur.Model.ScaleID
-	if in.ScaleID != nil {
-		newScale = *in.ScaleID
+	newMarque := cur.Model.MarqueID
+	if in.MarqueSet {
+		newMarque = in.MarqueID
 	}
 
-	if err := s.validateRefs(ctx, newCat, newSub, newBrand, newScale); err != nil {
+	if err := s.validateRefs(ctx, newCat, newSub, newManufacturer, newMarque); err != nil {
 		return models.Model{}, err
 	}
 
@@ -133,17 +135,19 @@ func (s *ModelService) Update(ctx context.Context, modelID, actorID int64, isAdm
 	var desc *string
 	if in.Description != nil {
 		d := strings.TrimSpace(*in.Description)
-		desc = &d // "" → SQL NULLIF не нужен: в model_repo.Update пустая → NULL
+		desc = &d
 	}
 
 	m, err := s.models.Update(ctx, modelID, model_repo.UpdateInput{
-		CategoryID:    in.CategoryID,
-		SubcategoryID: in.SubcategoryID,
-		BrandID:       in.BrandID,
-		ScaleID:       in.ScaleID,
-		Name:          in.Name,
-		Description:   desc,
-		Parameters:    cleaned,
+		CategoryID:     in.CategoryID,
+		SubcategoryID:  in.SubcategoryID,
+		ManufacturerID: in.ManufacturerID,
+		MarqueID:       in.MarqueID,
+		MarqueSet:      in.MarqueSet,
+		ScaleID:        in.ScaleID,
+		Name:           in.Name,
+		Description:    desc,
+		Parameters:     cleaned,
 	})
 	if err != nil {
 		return models.Model{}, err
@@ -151,7 +155,7 @@ func (s *ModelService) Update(ctx context.Context, modelID, actorID int64, isAdm
 	return m, nil
 }
 
-func (s *ModelService) Delete(ctx context.Context, modelID, actorID int64, isAdmin bool) ([]string, error) {
+func (s *ModelService) Delete(ctx context.Context, modelID, actorID uuid.UUID, isAdmin bool) ([]string, error) {
 	ownerID, err := s.models.GetOwnerID(ctx, modelID)
 	if err != nil {
 		return nil, err

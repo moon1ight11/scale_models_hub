@@ -12,7 +12,7 @@ export class ApiError extends Error {
     }
 }
 
-let onUnauthorized = () => { };
+let onUnauthorized = () => {};
 export function setUnauthorizedHandler(fn) {
     onUnauthorized = fn;
 }

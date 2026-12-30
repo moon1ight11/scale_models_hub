@@ -12,10 +12,11 @@ import { ImageUploader } from './ImageUploader.jsx';
 const schema = z.object({
     name: z.string().min(1, 'Введите название'),
     description: z.string().optional(),
-    category_id: z.coerce.number().int().positive('Выберите категорию'),
-    subcategory_id: z.coerce.number().int().positive('Выберите подкатегорию'),
-    brand_id: z.coerce.number().int().positive('Выберите марку'),
-    scale_id: z.coerce.number().int().positive('Выберите масштаб'),
+    category_id: z.string().min(1, 'Выберите категорию'),
+    subcategory_id: z.string().min(1, 'Выберите подкатегорию'),
+    manufacturer_id: z.string().min(1, 'Выберите производителя'),
+    marque_id: z.string().optional(),
+    scale_id: z.string().min(1, 'Выберите масштаб'),
     parameters: z.record(z.any()).optional(),
 });
 
@@ -46,7 +47,8 @@ export function ModelFormPage({ mode }) {
             description: '',
             category_id: '',
             subcategory_id: '',
-            brand_id: '',
+            manufacturer_id: '',
+            marque_id: '',
             scale_id: '',
             parameters: {},
         },
@@ -54,6 +56,7 @@ export function ModelFormPage({ mode }) {
 
     const categoryId = useWatch({ control, name: 'category_id' });
     const subcategoryId = useWatch({ control, name: 'subcategory_id' });
+    const marqueId = useWatch({ control, name: 'marque_id' });
 
     const { data: cats } = useQuery({
         queryKey: ['categories'],
@@ -65,9 +68,14 @@ export function ModelFormPage({ mode }) {
         queryFn: () => catalogApi.subcategories(categoryId),
         enabled: !!categoryId,
     });
-    const { data: brands } = useQuery({
-        queryKey: ['brands', categoryId],
-        queryFn: () => catalogApi.brands(categoryId),
+    const { data: manufacturers } = useQuery({
+        queryKey: ['manufacturers', categoryId],
+        queryFn: () => catalogApi.manufacturers(categoryId),
+        enabled: !!categoryId,
+    });
+    const { data: marques } = useQuery({
+        queryKey: ['marques', categoryId],
+        queryFn: () => catalogApi.marques(categoryId),
         enabled: !!categoryId,
     });
     const { data: scales } = useQuery({
@@ -76,8 +84,8 @@ export function ModelFormPage({ mode }) {
         staleTime: 5 * 60_000,
     });
     const { data: paramDefs } = useQuery({
-        queryKey: ['parameters', subcategoryId ? Number(subcategoryId) : null],
-        queryFn: () => catalogApi.parameters(Number(subcategoryId)),
+        queryKey: ['parameters', subcategoryId ? String(subcategoryId) : null],
+        queryFn: () => catalogApi.parameters(subcategoryId),
         enabled: !!subcategoryId,
         staleTime: 5 * 60_000,
     });
@@ -89,7 +97,8 @@ export function ModelFormPage({ mode }) {
                 description: existing.description || '',
                 category_id: existing.category?.id || '',
                 subcategory_id: existing.subcategory?.id || '',
-                brand_id: existing.brand?.id || '',
+                manufacturer_id: existing.manufacturer?.id || '',
+                marque_id: existing.marque?.id || '',
                 scale_id: existing.scale?.id || '',
                 parameters: existing.parameters || {},
             });
@@ -151,10 +160,11 @@ export function ModelFormPage({ mode }) {
         const payload = {
             name: values.name,
             description: values.description || '',
-            category_id: Number(values.category_id),
-            subcategory_id: Number(values.subcategory_id),
-            brand_id: Number(values.brand_id),
-            scale_id: Number(values.scale_id),
+            category_id: values.category_id,
+            subcategory_id: values.subcategory_id,
+            manufacturer_id: values.manufacturer_id,
+            marque_id: values.marque_id || null,
+            scale_id: values.scale_id,
             parameters: cleanParams,
         };
 
@@ -164,12 +174,14 @@ export function ModelFormPage({ mode }) {
 
     if (isEdit && loadingModel) return <div className="container muted">Загрузка…</div>;
 
+    const nameLabel = marqueId ? 'Модель *' : 'Название *';
+
     return (
         <div className="container">
             <h1 className="page-title">{isEdit ? 'Редактирование модели' : 'Новая модель'}</h1>
             <form className="card form-grid" onSubmit={handleSubmit(onSubmit)} noValidate>
                 <div className="field">
-                    <label>Название *</label>
+                    <label>{nameLabel}</label>
                     <input className="input" {...register('name')} aria-invalid={!!errors.name} />
                     {errors.name && <span className="error-text">{errors.name.message}</span>}
                 </div>
@@ -222,25 +234,39 @@ export function ModelFormPage({ mode }) {
 
                 <div className="form-row">
                     <div className="field">
-                        <label>Марка *</label>
+                        <label>Производитель *</label>
                         <select
                             className="input"
-                            {...register('brand_id')}
+                            {...register('manufacturer_id')}
                             disabled={!categoryId}
-                            aria-invalid={!!errors.brand_id}
+                            aria-invalid={!!errors.manufacturer_id}
                         >
                             <option value="">—</option>
-                            {brands?.items?.map((b) => (
+                            {manufacturers?.items?.map((b) => (
                                 <option key={b.id} value={b.id}>
                                     {b.name}
                                 </option>
                             ))}
                         </select>
-                        {errors.brand_id && (
-                            <span className="error-text">{errors.brand_id.message}</span>
+                        {errors.manufacturer_id && (
+                            <span className="error-text">{errors.manufacturer_id.message}</span>
                         )}
                     </div>
 
+                    <div className="field">
+                        <label>Марка (необязательно)</label>
+                        <select className="input" {...register('marque_id')} disabled={!categoryId}>
+                            <option value="">—</option>
+                            {marques?.items?.map((m) => (
+                                <option key={m.id} value={m.id}>
+                                    {m.name}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+                </div>
+
+                <div className="form-row">
                     <div className="field">
                         <label>Масштаб *</label>
                         <select
@@ -267,7 +293,7 @@ export function ModelFormPage({ mode }) {
                         <div className="banner error">{errors.parameters.message}</div>
                     )}
                     <DynamicParamsFields
-                        subcategoryId={subcategoryId ? Number(subcategoryId) : null}
+                        subcategoryId={subcategoryId || null}
                         register={register}
                         errors={errors}
                         watch={watch}

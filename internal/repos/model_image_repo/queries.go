@@ -5,9 +5,11 @@ import (
 	"fmt"
 	"scale_models_hub/internal/models"
 	"scale_models_hub/internal/repos/db"
+
+	"github.com/google/uuid"
 )
 
-func (r *ModelImageRepository) ListByModelID(ctx context.Context, modelID int64) ([]models.ModelImage, error) {
+func (r *ModelImageRepository) ListByModelID(ctx context.Context, modelID uuid.UUID) ([]models.ModelImage, error) {
 	rows, err := r.q.Query(ctx,
 		`SELECT `+cols+` FROM model_images WHERE model_id = $1 ORDER BY sort_order, id`,
 		modelID)
@@ -27,7 +29,7 @@ func (r *ModelImageRepository) ListByModelID(ctx context.Context, modelID int64)
 	return out, rows.Err()
 }
 
-func (r *ModelImageRepository) GetByID(ctx context.Context, id int64) (models.ModelImage, error) {
+func (r *ModelImageRepository) GetByID(ctx context.Context, id uuid.UUID) (models.ModelImage, error) {
 	x, err := scan(r.q.QueryRow(ctx, `SELECT `+cols+` FROM model_images WHERE id = $1`, id))
 	if err != nil {
 		return models.ModelImage{}, db.MapPgError(fmt.Errorf("image get: %w", err))
@@ -35,7 +37,7 @@ func (r *ModelImageRepository) GetByID(ctx context.Context, id int64) (models.Mo
 	return x, nil
 }
 
-func (r *ModelImageRepository) CountByModelID(ctx context.Context, modelID int64) (int64, error) {
+func (r *ModelImageRepository) CountByModelID(ctx context.Context, modelID uuid.UUID) (int64, error) {
 	var n int64
 	err := r.q.QueryRow(ctx,
 		`SELECT COUNT(*) FROM model_images WHERE model_id = $1`, modelID,
@@ -46,7 +48,7 @@ func (r *ModelImageRepository) CountByModelID(ctx context.Context, modelID int64
 	return n, nil
 }
 
-func (r *ModelImageRepository) NextSortOrder(ctx context.Context, modelID int64) (int, error) {
+func (r *ModelImageRepository) NextSortOrder(ctx context.Context, modelID uuid.UUID) (int, error) {
 	var n *int
 	err := r.q.QueryRow(ctx,
 		`SELECT MAX(sort_order) FROM model_images WHERE model_id = $1`, modelID,
@@ -60,7 +62,7 @@ func (r *ModelImageRepository) NextSortOrder(ctx context.Context, modelID int64)
 	return *n + 1, nil
 }
 
-func (r *ModelImageRepository) Create(ctx context.Context, modelID int64, filePath string, sortOrder int) (models.ModelImage, error) {
+func (r *ModelImageRepository) Create(ctx context.Context, modelID uuid.UUID, filePath string, sortOrder int) (models.ModelImage, error) {
 	x, err := scan(r.q.QueryRow(ctx,
 		`INSERT INTO model_images (model_id, file_path, sort_order)
          VALUES ($1, $2, $3) RETURNING `+cols,
@@ -71,7 +73,7 @@ func (r *ModelImageRepository) Create(ctx context.Context, modelID int64, filePa
 	return x, nil
 }
 
-func (r *ModelImageRepository) Delete(ctx context.Context, id int64) (string, error) {
+func (r *ModelImageRepository) Delete(ctx context.Context, id uuid.UUID) (string, error) {
 	var filePath string
 	err := r.q.QueryRow(ctx,
 		`DELETE FROM model_images WHERE id = $1 RETURNING file_path`, id,
@@ -82,7 +84,7 @@ func (r *ModelImageRepository) Delete(ctx context.Context, id int64) (string, er
 	return filePath, nil
 }
 
-func (r *ModelImageRepository) ListPathsByModelID(ctx context.Context, modelID int64) ([]string, error) {
+func (r *ModelImageRepository) ListPathsByModelID(ctx context.Context, modelID uuid.UUID) ([]string, error) {
 	rows, err := r.q.Query(ctx,
 		`SELECT file_path FROM model_images WHERE model_id = $1`, modelID)
 	if err != nil {
@@ -101,7 +103,7 @@ func (r *ModelImageRepository) ListPathsByModelID(ctx context.Context, modelID i
 	return out, rows.Err()
 }
 
-func (r *ModelImageRepository) DeleteByModelID(ctx context.Context, modelID int64) ([]string, error) {
+func (r *ModelImageRepository) DeleteByModelID(ctx context.Context, modelID uuid.UUID) ([]string, error) {
 	rows, err := r.q.Query(ctx,
 		`DELETE FROM model_images WHERE model_id = $1 RETURNING file_path`, modelID)
 	if err != nil {

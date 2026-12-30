@@ -26,12 +26,18 @@ export function AdminScalesPage() {
 
     return (
         <AdminTable
-            title="Масштабы"
+            title="Масштабы (от большого к маленькому)"
             rows={data?.items}
             isLoading={isLoading}
             error={isError ? error : null}
-            columns={[{ key: 'value', label: 'Значение' }]}
-            fields={[{ name: 'value', label: 'Значение (напр. 1:24)', required: true }]}
+            columns={[
+                { key: 'value', label: 'Значение' },
+                { key: 'color', label: 'Цвет' },
+            ]}
+            fields={[
+                { name: 'value', label: 'Значение (напр. 1:24)', required: true },
+                { name: 'color', label: 'Цвет', type: 'color' },
+            ]}
             onCreate={createMut.mutateAsync}
             onUpdate={(id, p) => updateMut.mutateAsync({ id, p })}
             onRemove={(id) => removeMut.mutateAsync(id)}

@@ -36,9 +36,51 @@ FROM
 WHERE
     s.slug = 'legkovye';
 
+INSERT INTO
+    manufacturers (category_id, name, country)
+SELECT
+    c.id,
+    m.name,
+    m.country
+FROM
+    categories c
+    JOIN (
+        VALUES
+            ('Tamiya', 'Япония'),
+            ('Revell', 'Германия'),
+            ('Hasegawa', 'Япония')
+    ) AS m (name, country) ON TRUE
+WHERE
+    c.slug = 'avtomobili';
+
+INSERT INTO
+    marques (category_id, name)
+SELECT
+    c.id,
+    m.name
+FROM
+    categories c
+    JOIN (
+        VALUES
+            ('BMW'),
+            ('Mercedes-Benz'),
+            ('Audi'),
+            ('Ferrari')
+    ) AS m (name) ON TRUE
+WHERE
+    c.slug = 'avtomobili';
+
 -- +goose StatementEnd
 -- +goose Down
 -- +goose StatementBegin
+DELETE FROM marques
+WHERE
+    name IN ('BMW', 'Mercedes-Benz', 'Audi', 'Ferrari');
+
+DELETE FROM manufacturers
+WHERE
+    name IN ('Tamiya', 'Revell', 'Hasegawa');
+
 DELETE FROM subcategories
 WHERE
     slug IN ('legkovye', 'sportkary', 'srednie');

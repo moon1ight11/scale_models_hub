@@ -6,26 +6,27 @@ import (
 	"strconv"
 
 	"github.com/gin-gonic/gin"
+	"github.com/google/uuid"
 )
 
-func ParseID(c *gin.Context, log *logger.Logger, name string) (int64, bool) {
+func ParseUUID(c *gin.Context, log *logger.Logger, name string) (uuid.UUID, bool) {
 	raw := c.Param(name)
-	id, err := strconv.ParseInt(raw, 10, 64)
-	if err != nil || id <= 0 {
+	id, err := uuid.Parse(raw)
+	if err != nil {
 		RespondError(c, log, apperr.Validation("некорректный id",
 			map[string]any{name: "invalid"}))
-		return 0, false
+		return uuid.Nil, false
 	}
 	return id, true
 }
 
-func ParseQueryID(c *gin.Context, log *logger.Logger, name string) (*int64, bool) {
+func ParseQueryUUID(c *gin.Context, log *logger.Logger, name string) (*uuid.UUID, bool) {
 	raw := c.Query(name)
 	if raw == "" {
 		return nil, true
 	}
-	id, err := strconv.ParseInt(raw, 10, 64)
-	if err != nil || id <= 0 {
+	id, err := uuid.Parse(raw)
+	if err != nil {
 		RespondError(c, log, apperr.Validation("некорректный параметр "+name,
 			map[string]any{name: "invalid"}))
 		return nil, false

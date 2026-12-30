@@ -9,6 +9,25 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+// Stats godoc
+// @Summary      Общая статистика
+// @Description  Агрегированная статистика по всем моделям и пользователям (только админ)
+// @Tags         admin
+// @Security     CookieAuth
+// @Produce      json
+// @Success      200  {object}  map[string]any
+// @Failure      401  {object}  httpx.ErrorResponse
+// @Failure      403  {object}  httpx.ErrorResponse
+// @Router       /admin/stats [get]
+func (h *AdminHandler) Stats(c *gin.Context) {
+	st, err := h.users.GlobalStats(c.Request.Context())
+	if err != nil {
+		httpx.RespondError(c, h.log, err)
+		return
+	}
+	httpx.OK(c, httpx.UserStatsJSON(st))
+}
+
 // CreateCategory godoc
 // @Summary      Создать категорию
 // @Tags         admin
@@ -45,7 +64,7 @@ func (h *AdminHandler) CreateCategory(c *gin.Context) {
 // @Security     CSRFHeader
 // @Accept       json
 // @Produce      json
-// @Param        id    path      int              true  "ID категории"
+// @Param        id    path      string           true  "ID категории (uuid)"
 // @Param        body  body      categoryRequest  true  "Категория"
 // @Success      200   {object}  map[string]any
 // @Failure      400   {object}  httpx.ErrorResponse
@@ -55,7 +74,7 @@ func (h *AdminHandler) CreateCategory(c *gin.Context) {
 // @Failure      409   {object}  httpx.ErrorResponse
 // @Router       /admin/categories/{id} [put]
 func (h *AdminHandler) UpdateCategory(c *gin.Context) {
-	id, ok := httpx.ParseID(c, h.log, "id")
+	id, ok := httpx.ParseUUID(c, h.log, "id")
 	if !ok {
 		return
 	}
@@ -78,7 +97,7 @@ func (h *AdminHandler) UpdateCategory(c *gin.Context) {
 // @Tags         admin
 // @Security     CookieAuth
 // @Security     CSRFHeader
-// @Param        id   path  int  true  "ID категории"
+// @Param        id   path  string  true  "ID категории (uuid)"
 // @Success      204
 // @Failure      401  {object}  httpx.ErrorResponse
 // @Failure      403  {object}  httpx.ErrorResponse
@@ -86,7 +105,7 @@ func (h *AdminHandler) UpdateCategory(c *gin.Context) {
 // @Failure      409  {object}  httpx.ErrorResponse
 // @Router       /admin/categories/{id} [delete]
 func (h *AdminHandler) DeleteCategory(c *gin.Context) {
-	id, ok := httpx.ParseID(c, h.log, "id")
+	id, ok := httpx.ParseUUID(c, h.log, "id")
 	if !ok {
 		return
 	}
@@ -134,7 +153,7 @@ func (h *AdminHandler) CreateSubcategory(c *gin.Context) {
 // @Security     CSRFHeader
 // @Accept       json
 // @Produce      json
-// @Param        id    path      int                 true  "ID подкатегории"
+// @Param        id    path      string              true  "ID подкатегории (uuid)"
 // @Param        body  body      subcategoryRequest  true  "Подкатегория"
 // @Success      200   {object}  map[string]any
 // @Failure      400   {object}  httpx.ErrorResponse
@@ -144,7 +163,7 @@ func (h *AdminHandler) CreateSubcategory(c *gin.Context) {
 // @Failure      409   {object}  httpx.ErrorResponse
 // @Router       /admin/subcategories/{id} [put]
 func (h *AdminHandler) UpdateSubcategory(c *gin.Context) {
-	id, ok := httpx.ParseID(c, h.log, "id")
+	id, ok := httpx.ParseUUID(c, h.log, "id")
 	if !ok {
 		return
 	}
@@ -168,7 +187,7 @@ func (h *AdminHandler) UpdateSubcategory(c *gin.Context) {
 // @Tags         admin
 // @Security     CookieAuth
 // @Security     CSRFHeader
-// @Param        id   path  int  true  "ID подкатегории"
+// @Param        id   path  string  true  "ID подкатегории (uuid)"
 // @Success      204
 // @Failure      401  {object}  httpx.ErrorResponse
 // @Failure      403  {object}  httpx.ErrorResponse
@@ -176,7 +195,7 @@ func (h *AdminHandler) UpdateSubcategory(c *gin.Context) {
 // @Failure      409  {object}  httpx.ErrorResponse
 // @Router       /admin/subcategories/{id} [delete]
 func (h *AdminHandler) DeleteSubcategory(c *gin.Context) {
-	id, ok := httpx.ParseID(c, h.log, "id")
+	id, ok := httpx.ParseUUID(c, h.log, "id")
 	if !ok {
 		return
 	}
@@ -231,7 +250,7 @@ func (h *AdminHandler) CreateParameter(c *gin.Context) {
 // @Security     CSRFHeader
 // @Accept       json
 // @Produce      json
-// @Param        id    path      int               true  "ID параметра"
+// @Param        id    path      string            true  "ID параметра (uuid)"
 // @Param        body  body      parameterRequest  true  "Параметр"
 // @Success      200   {object}  map[string]any
 // @Failure      400   {object}  httpx.ErrorResponse
@@ -241,7 +260,7 @@ func (h *AdminHandler) CreateParameter(c *gin.Context) {
 // @Failure      409   {object}  httpx.ErrorResponse
 // @Router       /admin/parameters/{id} [put]
 func (h *AdminHandler) UpdateParameter(c *gin.Context) {
-	id, ok := httpx.ParseID(c, h.log, "id")
+	id, ok := httpx.ParseUUID(c, h.log, "id")
 	if !ok {
 		return
 	}
@@ -279,14 +298,14 @@ func (h *AdminHandler) UpdateParameter(c *gin.Context) {
 // @Tags         admin
 // @Security     CookieAuth
 // @Security     CSRFHeader
-// @Param        id   path  int  true  "ID параметра"
+// @Param        id   path  string  true  "ID параметра (uuid)"
 // @Success      204
 // @Failure      401  {object}  httpx.ErrorResponse
 // @Failure      403  {object}  httpx.ErrorResponse
 // @Failure      404  {object}  httpx.ErrorResponse
 // @Router       /admin/parameters/{id} [delete]
 func (h *AdminHandler) DeleteParameter(c *gin.Context) {
-	id, ok := httpx.ParseID(c, h.log, "id")
+	id, ok := httpx.ParseUUID(c, h.log, "id")
 	if !ok {
 		return
 	}
@@ -297,90 +316,180 @@ func (h *AdminHandler) DeleteParameter(c *gin.Context) {
 	httpx.NoContent(c)
 }
 
-// CreateBrand godoc
-// @Summary      Создать марку
+// CreateManufacturer godoc
+// @Summary      Создать производителя
 // @Tags         admin
 // @Security     CookieAuth
 // @Security     CSRFHeader
 // @Accept       json
 // @Produce      json
-// @Param        body  body      brandRequest  true  "Марка"
+// @Param        body  body      manufacturerRequest  true  "Производитель"
 // @Success      201   {object}  map[string]any
 // @Failure      400   {object}  httpx.ErrorResponse
 // @Failure      401   {object}  httpx.ErrorResponse
 // @Failure      403   {object}  httpx.ErrorResponse
 // @Failure      409   {object}  httpx.ErrorResponse
-// @Router       /admin/brands [post]
-func (h *AdminHandler) CreateBrand(c *gin.Context) {
-	var req brandRequest
+// @Router       /admin/manufacturers [post]
+func (h *AdminHandler) CreateManufacturer(c *gin.Context) {
+	var req manufacturerRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
 		httpx.RespondError(c, h.log, apperr.Validation("некорректное тело", map[string]any{"body": "invalid"}))
 		return
 	}
-	x, err := h.catalog.CreateBrand(c.Request.Context(), catalog_service.BrandInput{
+	x, err := h.catalog.CreateManufacturer(c.Request.Context(), catalog_service.ManufacturerInput{
 		CategoryID: req.CategoryID, Name: req.Name, Country: req.Country,
 	})
 	if err != nil {
 		httpx.RespondError(c, h.log, err)
 		return
 	}
-	httpx.Created(c, httpx.BrandJSON(x))
+	httpx.Created(c, httpx.ManufacturerJSON(x))
 }
 
-// UpdateBrand godoc
-// @Summary      Обновить марку
+// UpdateManufacturer godoc
+// @Summary      Обновить производителя
 // @Tags         admin
 // @Security     CookieAuth
 // @Security     CSRFHeader
 // @Accept       json
 // @Produce      json
-// @Param        id    path      int           true  "ID марки"
-// @Param        body  body      brandRequest  true  "Марка"
+// @Param        id    path      string               true  "ID производителя (uuid)"
+// @Param        body  body      manufacturerRequest  true  "Производитель"
 // @Success      200   {object}  map[string]any
 // @Failure      400   {object}  httpx.ErrorResponse
 // @Failure      401   {object}  httpx.ErrorResponse
 // @Failure      403   {object}  httpx.ErrorResponse
 // @Failure      404   {object}  httpx.ErrorResponse
 // @Failure      409   {object}  httpx.ErrorResponse
-// @Router       /admin/brands/{id} [put]
-func (h *AdminHandler) UpdateBrand(c *gin.Context) {
-	id, ok := httpx.ParseID(c, h.log, "id")
+// @Router       /admin/manufacturers/{id} [put]
+func (h *AdminHandler) UpdateManufacturer(c *gin.Context) {
+	id, ok := httpx.ParseUUID(c, h.log, "id")
 	if !ok {
 		return
 	}
-	var req brandRequest
+	var req manufacturerRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
 		httpx.RespondError(c, h.log, apperr.Validation("некорректное тело", map[string]any{"body": "invalid"}))
 		return
 	}
-	x, err := h.catalog.UpdateBrand(c.Request.Context(), id, catalog_service.BrandInput{
+	x, err := h.catalog.UpdateManufacturer(c.Request.Context(), id, catalog_service.ManufacturerInput{
 		CategoryID: req.CategoryID, Name: req.Name, Country: req.Country,
 	})
 	if err != nil {
 		httpx.RespondError(c, h.log, err)
 		return
 	}
-	httpx.OK(c, httpx.BrandJSON(x))
+	httpx.OK(c, httpx.ManufacturerJSON(x))
 }
 
-// DeleteBrand godoc
-// @Summary      Удалить марку
+// DeleteManufacturer godoc
+// @Summary      Удалить производителя
 // @Tags         admin
 // @Security     CookieAuth
 // @Security     CSRFHeader
-// @Param        id   path  int  true  "ID марки"
+// @Param        id   path  string  true  "ID производителя (uuid)"
 // @Success      204
 // @Failure      401  {object}  httpx.ErrorResponse
 // @Failure      403  {object}  httpx.ErrorResponse
 // @Failure      404  {object}  httpx.ErrorResponse
 // @Failure      409  {object}  httpx.ErrorResponse
-// @Router       /admin/brands/{id} [delete]
-func (h *AdminHandler) DeleteBrand(c *gin.Context) {
-	id, ok := httpx.ParseID(c, h.log, "id")
+// @Router       /admin/manufacturers/{id} [delete]
+func (h *AdminHandler) DeleteManufacturer(c *gin.Context) {
+	id, ok := httpx.ParseUUID(c, h.log, "id")
 	if !ok {
 		return
 	}
-	if err := h.catalog.DeleteBrand(c.Request.Context(), id); err != nil {
+	if err := h.catalog.DeleteManufacturer(c.Request.Context(), id); err != nil {
+		httpx.RespondError(c, h.log, err)
+		return
+	}
+	httpx.NoContent(c)
+}
+
+// CreateMarque godoc
+// @Summary      Создать марку
+// @Tags         admin
+// @Security     CookieAuth
+// @Security     CSRFHeader
+// @Accept       json
+// @Produce      json
+// @Param        body  body      marqueRequest  true  "Марка"
+// @Success      201   {object}  map[string]any
+// @Failure      400   {object}  httpx.ErrorResponse
+// @Failure      401   {object}  httpx.ErrorResponse
+// @Failure      403   {object}  httpx.ErrorResponse
+// @Failure      409   {object}  httpx.ErrorResponse
+// @Router       /admin/marques [post]
+func (h *AdminHandler) CreateMarque(c *gin.Context) {
+	var req marqueRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		httpx.RespondError(c, h.log, apperr.Validation("некорректное тело", map[string]any{"body": "invalid"}))
+		return
+	}
+	x, err := h.catalog.CreateMarque(c.Request.Context(), catalog_service.MarqueInput{
+		CategoryID: req.CategoryID, Name: req.Name,
+	})
+	if err != nil {
+		httpx.RespondError(c, h.log, err)
+		return
+	}
+	httpx.Created(c, httpx.MarqueJSON(x))
+}
+
+// UpdateMarque godoc
+// @Summary      Обновить марку
+// @Tags         admin
+// @Security     CookieAuth
+// @Security     CSRFHeader
+// @Accept       json
+// @Produce      json
+// @Param        id    path      string         true  "ID марки (uuid)"
+// @Param        body  body      marqueRequest  true  "Марка"
+// @Success      200   {object}  map[string]any
+// @Failure      400   {object}  httpx.ErrorResponse
+// @Failure      401   {object}  httpx.ErrorResponse
+// @Failure      403   {object}  httpx.ErrorResponse
+// @Failure      404   {object}  httpx.ErrorResponse
+// @Failure      409   {object}  httpx.ErrorResponse
+// @Router       /admin/marques/{id} [put]
+func (h *AdminHandler) UpdateMarque(c *gin.Context) {
+	id, ok := httpx.ParseUUID(c, h.log, "id")
+	if !ok {
+		return
+	}
+	var req marqueRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		httpx.RespondError(c, h.log, apperr.Validation("некорректное тело", map[string]any{"body": "invalid"}))
+		return
+	}
+	x, err := h.catalog.UpdateMarque(c.Request.Context(), id, catalog_service.MarqueInput{
+		CategoryID: req.CategoryID, Name: req.Name,
+	})
+	if err != nil {
+		httpx.RespondError(c, h.log, err)
+		return
+	}
+	httpx.OK(c, httpx.MarqueJSON(x))
+}
+
+// DeleteMarque godoc
+// @Summary      Удалить марку
+// @Tags         admin
+// @Security     CookieAuth
+// @Security     CSRFHeader
+// @Param        id   path  string  true  "ID марки (uuid)"
+// @Success      204
+// @Failure      401  {object}  httpx.ErrorResponse
+// @Failure      403  {object}  httpx.ErrorResponse
+// @Failure      404  {object}  httpx.ErrorResponse
+// @Failure      409  {object}  httpx.ErrorResponse
+// @Router       /admin/marques/{id} [delete]
+func (h *AdminHandler) DeleteMarque(c *gin.Context) {
+	id, ok := httpx.ParseUUID(c, h.log, "id")
+	if !ok {
+		return
+	}
+	if err := h.catalog.DeleteMarque(c.Request.Context(), id); err != nil {
 		httpx.RespondError(c, h.log, err)
 		return
 	}
@@ -407,7 +516,9 @@ func (h *AdminHandler) CreateScale(c *gin.Context) {
 		httpx.RespondError(c, h.log, apperr.Validation("некорректное тело", map[string]any{"body": "invalid"}))
 		return
 	}
-	x, err := h.catalog.CreateScale(c.Request.Context(), catalog_service.ScaleInput{Value: req.Value})
+	x, err := h.catalog.CreateScale(c.Request.Context(), catalog_service.ScaleInput{
+		Value: req.Value, Color: req.Color,
+	})
 	if err != nil {
 		httpx.RespondError(c, h.log, err)
 		return
@@ -422,7 +533,7 @@ func (h *AdminHandler) CreateScale(c *gin.Context) {
 // @Security     CSRFHeader
 // @Accept       json
 // @Produce      json
-// @Param        id    path      int           true  "ID масштаба"
+// @Param        id    path      string        true  "ID масштаба (uuid)"
 // @Param        body  body      scaleRequest  true  "Масштаб"
 // @Success      200   {object}  map[string]any
 // @Failure      400   {object}  httpx.ErrorResponse
@@ -432,7 +543,7 @@ func (h *AdminHandler) CreateScale(c *gin.Context) {
 // @Failure      409   {object}  httpx.ErrorResponse
 // @Router       /admin/scales/{id} [put]
 func (h *AdminHandler) UpdateScale(c *gin.Context) {
-	id, ok := httpx.ParseID(c, h.log, "id")
+	id, ok := httpx.ParseUUID(c, h.log, "id")
 	if !ok {
 		return
 	}
@@ -441,7 +552,9 @@ func (h *AdminHandler) UpdateScale(c *gin.Context) {
 		httpx.RespondError(c, h.log, apperr.Validation("некорректное тело", map[string]any{"body": "invalid"}))
 		return
 	}
-	x, err := h.catalog.UpdateScale(c.Request.Context(), id, catalog_service.ScaleInput{Value: req.Value})
+	x, err := h.catalog.UpdateScale(c.Request.Context(), id, catalog_service.ScaleInput{
+		Value: req.Value, Color: req.Color,
+	})
 	if err != nil {
 		httpx.RespondError(c, h.log, err)
 		return
@@ -454,7 +567,7 @@ func (h *AdminHandler) UpdateScale(c *gin.Context) {
 // @Tags         admin
 // @Security     CookieAuth
 // @Security     CSRFHeader
-// @Param        id   path  int  true  "ID масштаба"
+// @Param        id   path  string  true  "ID масштаба (uuid)"
 // @Success      204
 // @Failure      401  {object}  httpx.ErrorResponse
 // @Failure      403  {object}  httpx.ErrorResponse
@@ -462,7 +575,7 @@ func (h *AdminHandler) UpdateScale(c *gin.Context) {
 // @Failure      409  {object}  httpx.ErrorResponse
 // @Router       /admin/scales/{id} [delete]
 func (h *AdminHandler) DeleteScale(c *gin.Context) {
-	id, ok := httpx.ParseID(c, h.log, "id")
+	id, ok := httpx.ParseUUID(c, h.log, "id")
 	if !ok {
 		return
 	}

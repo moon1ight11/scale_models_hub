@@ -2,27 +2,32 @@ package model_repo
 
 import (
 	"scale_models_hub/internal/models"
+
+	"github.com/google/uuid"
 )
 
 type CreateInput struct {
-	UserID        int64
-	CategoryID    int64
-	SubcategoryID int64
-	BrandID       int64
-	ScaleID       int64
-	Name          string
-	Description   *string
-	Parameters    map[string]any
+	UserID         uuid.UUID
+	CategoryID     uuid.UUID
+	SubcategoryID  uuid.UUID
+	ManufacturerID uuid.UUID
+	MarqueID       *uuid.UUID
+	ScaleID        uuid.UUID
+	Name           string
+	Description    *string
+	Parameters     map[string]any
 }
 
 type UpdateInput struct {
-	CategoryID    *int64
-	SubcategoryID *int64
-	BrandID       *int64
-	ScaleID       *int64
-	Name          *string
-	Description   *string // указатель на "" → очистить (NULL)
-	Parameters    map[string]any
+	CategoryID     *uuid.UUID
+	SubcategoryID  *uuid.UUID
+	ManufacturerID *uuid.UUID
+	MarqueID       *uuid.UUID
+	MarqueSet      bool // true — применить MarqueID (даже если nil → очистка)
+	ScaleID        *uuid.UUID
+	Name           *string
+	Description    *string // указатель на "" → очистить (NULL)
+	Parameters     map[string]any
 }
 
 type Range struct {
@@ -31,17 +36,18 @@ type Range struct {
 }
 
 type ListFilter struct {
-	UserID        *int64
-	CategoryID    *int64
-	SubcategoryID *int64
-	BrandID       *int64
-	ScaleID       *int64
-	Search        string
-	ParamsExact   map[int64]any   // param_id -> string | bool
-	ParamsRange   map[int64]Range // param_id -> {From, To}
-	Sort          string
-	Page          int // 1-based
-	Limit         int
+	UserID         *uuid.UUID
+	CategoryID     *uuid.UUID
+	SubcategoryID  *uuid.UUID
+	ManufacturerID *uuid.UUID
+	MarqueID       *uuid.UUID
+	ScaleID        *uuid.UUID
+	Search         string
+	ParamsExact    map[string]any   // param_id (uuid-строка) -> string | bool
+	ParamsRange    map[string]Range // param_id -> {From, To}
+	Sort           string
+	Page           int // 1-based
+	Limit          int
 }
 
 var sortSQL = map[string]string{
@@ -56,22 +62,27 @@ var sortSQL = map[string]string{
 type ModelWithRefs struct {
 	Model models.Model
 
-	CategoryID   int64
+	CategoryID   uuid.UUID
 	CategoryName string
 	CategorySlug string
 
-	SubcategoryID   int64
+	SubcategoryID   uuid.UUID
 	SubcategoryName string
 	SubcategorySlug string
 
-	BrandID      int64
-	BrandName    string
-	BrandCountry *string
+	ManufacturerID      uuid.UUID
+	ManufacturerName    string
+	ManufacturerCountry *string
 
-	ScaleID    int64
+	MarqueID   *uuid.UUID
+	MarqueName *string
+
+	ScaleID    uuid.UUID
 	ScaleValue string
+	ScaleRatio int
+	ScaleColor string
 
-	OwnerID       int64
+	OwnerID       uuid.UUID
 	OwnerUsername string
 	OwnerCity     *string
 

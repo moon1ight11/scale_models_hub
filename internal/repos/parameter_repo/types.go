@@ -1,9 +1,13 @@
 package parameter_repo
 
-import "scale_models_hub/internal/models"
+import (
+	"scale_models_hub/internal/models"
+
+	"github.com/google/uuid"
+)
 
 type CreateInput struct {
-	SubcategoryID int64
+	SubcategoryID uuid.UUID
 	Name          string
 	Type          models.ParamType
 	Options       []string
@@ -14,7 +18,7 @@ type CreateInput struct {
 }
 
 type UpdateInput struct {
-	SubcategoryID *int64
+	SubcategoryID *uuid.UUID
 	Name          *string
 	Type          *models.ParamType
 	Options       *[]string // nil — не менять; пустой слайс — очистить

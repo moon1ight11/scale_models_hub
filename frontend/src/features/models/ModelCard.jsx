@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { catalogApi } from '../../api/catalog.js';
 
-export function ModelCard({ model }) {
+export function ModelCard({ model, showOwner = true }) {
     const cover = model.images?.[0]?.file_path;
 
     const { data: paramDefs } = useQuery({
@@ -26,12 +26,13 @@ export function ModelCard({ model }) {
         .filter(Boolean);
 
     const badge = model.scale?.value || null;
+    const displayName = model.marque ? `${model.marque.name} ${model.name}` : model.name;
 
     return (
         <Link to={`/models/${model.id}`} className="model-card">
             <div className="model-card__cover">
                 {cover ? (
-                    <img src={cover} alt={model.name} loading="lazy" />
+                    <img src={cover} alt={displayName} loading="lazy" />
                 ) : (
                     <span
                         className="muted"
@@ -46,15 +47,19 @@ export function ModelCard({ model }) {
                         Нет фото
                     </span>
                 )}
-                {badge && <span className="model-card__badge">{badge}</span>}
+                {badge && (
+                    <span className="model-card__badge" style={{ background: model.scale?.color }}>
+                        {badge}
+                    </span>
+                )}
             </div>
 
             <div className="model-card__body">
-                <div className="model-card__title" title={model.name}>
-                    {model.name}
+                <div className="model-card__title" title={displayName}>
+                    {displayName}
                 </div>
                 <div className="model-card__meta">
-                    <span>{model.brand?.name}</span>
+                    <span>{model.manufacturer?.name}</span>
                     <span className="sep">·</span>
                     <span>{model.category?.name}</span>
                 </div>
@@ -70,10 +75,12 @@ export function ModelCard({ model }) {
                     </div>
                 )}
 
-                <div className="model-card__owner">
-                    {model.owner?.username}
-                    {model.owner?.city ? `, ${model.owner.city}` : ''}
-                </div>
+                {showOwner && (
+                    <div className="model-card__owner">
+                        {model.owner?.username}
+                        {model.owner?.city ? `, ${model.owner.city}` : ''}
+                    </div>
+                )}
             </div>
         </Link>
     );

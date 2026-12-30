@@ -9,9 +9,9 @@ import (
 	"scale_models_hub/internal/delivery/middleware"
 	"scale_models_hub/internal/services/model_service"
 	"scale_models_hub/internal/services/upload_service"
-	"strconv"
 
 	"github.com/gin-gonic/gin"
+	"github.com/google/uuid"
 )
 
 // List godoc
@@ -20,17 +20,18 @@ import (
 // @Tags         models
 // @Security     CookieAuth
 // @Produce      json
-// @Param        page            query     int     false  "Страница" default(1)
-// @Param        limit           query     int     false  "Лимит" default(10)
-// @Param        sort            query     string  false  "Сортировка" Enums(created_at_desc,created_at_asc,name_asc,name_desc)
-// @Param        category_id     query     int     false  "ID категории"
-// @Param        subcategory_id  query     int     false  "ID подкатегории"
-// @Param        brand_id        query     int     false  "ID марки"
-// @Param        scale_id        query     int     false  "ID масштаба"
-// @Param        search          query     string  false  "Поиск по названию"
-// @Success      200             {object}  map[string]any
-// @Failure      400             {object}  httpx.ErrorResponse
-// @Failure      401             {object}  httpx.ErrorResponse
+// @Param        page             query     int     false  "Страница" default(1)
+// @Param        limit            query     int     false  "Лимит" default(10)
+// @Param        sort             query     string  false  "Сортировка" Enums(created_at_desc,created_at_asc,name_asc,name_desc)
+// @Param        category_id      query     string  false  "ID категории (uuid)"
+// @Param        subcategory_id   query     string  false  "ID подкатегории (uuid)"
+// @Param        manufacturer_id  query     string  false  "ID производителя (uuid)"
+// @Param        marque_id        query     string  false  "ID марки (uuid)"
+// @Param        scale_id         query     string  false  "ID масштаба (uuid)"
+// @Param        search           query     string  false  "Поиск по названию"
+// @Success      200              {object}  map[string]any
+// @Failure      400              {object}  httpx.ErrorResponse
+// @Failure      401              {object}  httpx.ErrorResponse
 // @Router       /models [get]
 func (h *ModelsHandler) List(c *gin.Context) {
 	f, ok := ParseListFilter(c, h.log, nil)
@@ -59,14 +60,14 @@ func (h *ModelsHandler) List(c *gin.Context) {
 // @Tags         models
 // @Security     CookieAuth
 // @Produce      json
-// @Param        id   path      int  true  "ID модели"
+// @Param        id   path      string  true  "ID модели (uuid)"
 // @Success      200  {object}  map[string]any
 // @Failure      400  {object}  httpx.ErrorResponse
 // @Failure      401  {object}  httpx.ErrorResponse
 // @Failure      404  {object}  httpx.ErrorResponse
 // @Router       /models/{id} [get]
 func (h *ModelsHandler) GetByID(c *gin.Context) {
-	id, ok := httpx.ParseID(c, h.log, "id")
+	id, ok := httpx.ParseUUID(c, h.log, "id")
 	if !ok {
 		return
 	}
@@ -103,14 +104,15 @@ func (h *ModelsHandler) Create(c *gin.Context) {
 		return
 	}
 	m, err := h.models.Create(c.Request.Context(), model_service.CreateInput{
-		UserID:        uid,
-		CategoryID:    req.CategoryID,
-		SubcategoryID: req.SubcategoryID,
-		BrandID:       req.BrandID,
-		ScaleID:       req.ScaleID,
-		Name:          req.Name,
-		Description:   req.Description,
-		Parameters:    req.Parameters,
+		UserID:         uid,
+		CategoryID:     req.CategoryID,
+		SubcategoryID:  req.SubcategoryID,
+		ManufacturerID: req.ManufacturerID,
+		MarqueID:       req.MarqueID,
+		ScaleID:        req.ScaleID,
+		Name:           req.Name,
+		Description:    req.Description,
+		Parameters:     req.Parameters,
 	})
 	if err != nil {
 		httpx.RespondError(c, h.log, err)
@@ -126,7 +128,7 @@ func (h *ModelsHandler) Create(c *gin.Context) {
 // @Security     CSRFHeader
 // @Accept       json
 // @Produce      json
-// @Param        id    path      int           true  "ID модели"
+// @Param        id    path      string        true  "ID модели (uuid)"
 // @Param        body  body      modelRequest  true  "Модель"
 // @Success      200   {object}  map[string]any
 // @Failure      400   {object}  httpx.ErrorResponse
@@ -135,7 +137,7 @@ func (h *ModelsHandler) Create(c *gin.Context) {
 // @Failure      404   {object}  httpx.ErrorResponse
 // @Router       /models/{id} [put]
 func (h *ModelsHandler) Update(c *gin.Context) {
-	id, ok := httpx.ParseID(c, h.log, "id")
+	id, ok := httpx.ParseUUID(c, h.log, "id")
 	if !ok {
 		return
 	}
@@ -153,19 +155,19 @@ func (h *ModelsHandler) Update(c *gin.Context) {
 	}
 
 	in := model_service.UpdateInput{}
-	if req.CategoryID > 0 {
+	if req.CategoryID != uuid.Nil {
 		v := req.CategoryID
 		in.CategoryID = &v
 	}
-	if req.SubcategoryID > 0 {
+	if req.SubcategoryID != uuid.Nil {
 		v := req.SubcategoryID
 		in.SubcategoryID = &v
 	}
-	if req.BrandID > 0 {
-		v := req.BrandID
-		in.BrandID = &v
+	if req.ManufacturerID != uuid.Nil {
+		v := req.ManufacturerID
+		in.ManufacturerID = &v
 	}
-	if req.ScaleID > 0 {
+	if req.ScaleID != uuid.Nil {
 		v := req.ScaleID
 		in.ScaleID = &v
 	}
@@ -173,6 +175,8 @@ func (h *ModelsHandler) Update(c *gin.Context) {
 		v := req.Name
 		in.Name = &v
 	}
+	in.MarqueID = req.MarqueID
+	in.MarqueSet = true
 	in.Description = req.Description
 	in.Parameters = req.Parameters
 
@@ -190,14 +194,14 @@ func (h *ModelsHandler) Update(c *gin.Context) {
 // @Tags         models
 // @Security     CookieAuth
 // @Security     CSRFHeader
-// @Param        id   path  int  true  "ID модели"
+// @Param        id   path  string  true  "ID модели (uuid)"
 // @Success      204
 // @Failure      401  {object}  httpx.ErrorResponse
 // @Failure      403  {object}  httpx.ErrorResponse
 // @Failure      404  {object}  httpx.ErrorResponse
 // @Router       /models/{id} [delete]
 func (h *ModelsHandler) Delete(c *gin.Context) {
-	id, ok := httpx.ParseID(c, h.log, "id")
+	id, ok := httpx.ParseUUID(c, h.log, "id")
 	if !ok {
 		return
 	}
@@ -225,7 +229,7 @@ func (h *ModelsHandler) Delete(c *gin.Context) {
 // @Security     CSRFHeader
 // @Accept       multipart/form-data
 // @Produce      json
-// @Param        id     path      int     true  "ID модели"
+// @Param        id     path      string  true  "ID модели (uuid)"
 // @Param        files  formData  file    true  "Файлы"
 // @Success      200    {object}  map[string]any
 // @Failure      400    {object}  httpx.ErrorResponse
@@ -236,7 +240,7 @@ func (h *ModelsHandler) Delete(c *gin.Context) {
 // @Failure      429    {object}  httpx.ErrorResponse
 // @Router       /models/{id}/images [post]
 func (h *ModelsHandler) UploadImages(c *gin.Context) {
-	id, ok := httpx.ParseID(c, h.log, "id")
+	id, ok := httpx.ParseUUID(c, h.log, "id")
 	if !ok {
 		return
 	}
@@ -247,7 +251,7 @@ func (h *ModelsHandler) UploadImages(c *gin.Context) {
 	}
 	isAdmin := middleware.IsAdminFrom(c)
 
-	const overhead = 1 << 20 // 1 МБ
+	const overhead = 1 << 20
 	maxTotal := h.maxUploadBytes*int64(h.maxImages) + overhead
 	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, maxTotal)
 
@@ -311,20 +315,20 @@ func (h *ModelsHandler) UploadImages(c *gin.Context) {
 // @Tags         models
 // @Security     CookieAuth
 // @Security     CSRFHeader
-// @Param        id        path  int  true  "ID модели"
-// @Param        image_id  path  int  true  "ID фото"
+// @Param        id        path  string  true  "ID модели (uuid)"
+// @Param        image_id  path  string  true  "ID фото (uuid)"
 // @Success      204
 // @Failure      401  {object}  httpx.ErrorResponse
 // @Failure      403  {object}  httpx.ErrorResponse
 // @Failure      404  {object}  httpx.ErrorResponse
 // @Router       /models/{id}/images/{image_id} [delete]
 func (h *ModelsHandler) DeleteImage(c *gin.Context) {
-	modelID, ok := httpx.ParseID(c, h.log, "id")
+	modelID, ok := httpx.ParseUUID(c, h.log, "id")
 	if !ok {
 		return
 	}
-	imageID, err := strconv.ParseInt(c.Param("image_id"), 10, 64)
-	if err != nil || imageID <= 0 {
+	imageID, err := uuid.Parse(c.Param("image_id"))
+	if err != nil {
 		httpx.RespondError(c, h.log, apperr.Validation("некорректный image_id",
 			map[string]any{"image_id": "invalid"}))
 		return

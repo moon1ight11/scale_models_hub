@@ -3,6 +3,7 @@ package httpx
 import (
 	"scale_models_hub/internal/models"
 	"scale_models_hub/internal/repos/model_repo"
+	"scale_models_hub/internal/services/user_service"
 )
 
 func UserJSON(u models.User) map[string]any {
@@ -49,12 +50,20 @@ func ParameterJSON(p models.ParameterDef) map[string]any {
 	}
 }
 
-func BrandJSON(b models.Brand) map[string]any {
+func ManufacturerJSON(m models.Manufacturer) map[string]any {
 	return map[string]any{
-		"id":          b.ID,
-		"category_id": b.CategoryID,
-		"name":        b.Name,
-		"country":     b.Country,
+		"id":          m.ID,
+		"category_id": m.CategoryID,
+		"name":        m.Name,
+		"country":     m.Country,
+	}
+}
+
+func MarqueJSON(m models.Marque) map[string]any {
+	return map[string]any{
+		"id":          m.ID,
+		"category_id": m.CategoryID,
+		"name":        m.Name,
 	}
 }
 
@@ -62,6 +71,8 @@ func ScaleJSON(s models.Scale) map[string]any {
 	return map[string]any{
 		"id":    s.ID,
 		"value": s.Value,
+		"ratio": s.Ratio,
+		"color": s.Color,
 	}
 }
 
@@ -73,11 +84,65 @@ func ImageJSON(im models.ModelImage) map[string]any {
 	}
 }
 
+func UserStatsJSON(st user_service.Stats) map[string]any {
+	byCat := make([]map[string]any, 0, len(st.ByCategory))
+	for _, x := range st.ByCategory {
+		byCat = append(byCat, map[string]any{
+			"category_id":   x.CategoryID,
+			"category_name": x.CategoryName,
+			"count":         x.Count,
+		})
+	}
+	bySub := make([]map[string]any, 0, len(st.BySubcategory))
+	for _, x := range st.BySubcategory {
+		bySub = append(bySub, map[string]any{
+			"subcategory_id":   x.SubcategoryID,
+			"subcategory_name": x.SubcategoryName,
+			"category_name":    x.CategoryName,
+			"count":            x.Count,
+		})
+	}
+	byScale := make([]map[string]any, 0, len(st.ByScale))
+	for _, x := range st.ByScale {
+		byScale = append(byScale, map[string]any{
+			"scale_id":    x.ScaleID,
+			"scale_value": x.ScaleValue,
+			"count":       x.Count,
+		})
+	}
+	byYear := make([]map[string]any, 0, len(st.ByYear))
+	for _, x := range st.ByYear {
+		byYear = append(byYear, map[string]any{
+			"year":  x.Year,
+			"count": x.Count,
+		})
+	}
+
+	return map[string]any{
+		"total_models":   st.TotalModels,
+		"total_users":    st.TotalUsers,
+		"by_category":    byCat,
+		"by_subcategory": bySub,
+		"by_scale":       byScale,
+		"by_year":        byYear,
+	}
+}
+
 func ModelWithRefsJSON(m model_repo.ModelWithRefs) map[string]any {
 	imgs := make([]map[string]any, 0, len(m.Images))
 	for _, im := range m.Images {
 		imgs = append(imgs, ImageJSON(im))
 	}
+
+	var marque any
+	if m.MarqueID != nil {
+		name := ""
+		if m.MarqueName != nil {
+			name = *m.MarqueName
+		}
+		marque = map[string]any{"id": *m.MarqueID, "name": name}
+	}
+
 	return map[string]any{
 		"id":          m.Model.ID,
 		"name":        m.Model.Name,
@@ -92,14 +157,17 @@ func ModelWithRefsJSON(m model_repo.ModelWithRefs) map[string]any {
 			"name": m.SubcategoryName,
 			"slug": m.SubcategorySlug,
 		},
-		"brand": map[string]any{
-			"id":      m.BrandID,
-			"name":    m.BrandName,
-			"country": m.BrandCountry,
+		"manufacturer": map[string]any{
+			"id":      m.ManufacturerID,
+			"name":    m.ManufacturerName,
+			"country": m.ManufacturerCountry,
 		},
+		"marque": marque,
 		"scale": map[string]any{
 			"id":    m.ScaleID,
 			"value": m.ScaleValue,
+			"ratio": m.ScaleRatio,
+			"color": m.ScaleColor,
 		},
 		"parameters": m.Model.Parameters,
 		"images":     imgs,

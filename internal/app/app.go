@@ -12,9 +12,10 @@ import (
 	"scale_models_hub/internal/delivery/handlers/models_handlers"
 	"scale_models_hub/internal/delivery/handlers/users_handlers"
 	"scale_models_hub/internal/delivery/middleware"
-	"scale_models_hub/internal/repos/brand_repo"
 	"scale_models_hub/internal/repos/category_repo"
 	"scale_models_hub/internal/repos/db"
+	"scale_models_hub/internal/repos/manufacturer_repo"
+	"scale_models_hub/internal/repos/marque_repo"
 	"scale_models_hub/internal/repos/model_image_repo"
 	"scale_models_hub/internal/repos/model_repo"
 	"scale_models_hub/internal/repos/parameter_repo"
@@ -100,7 +101,8 @@ func NewApp(ctx context.Context, cfg config.Config) (*App, error) {
 	categoriesRepo := category_repo.NewCategoryRepository(pool)
 	subcategoriesRepo := subcategory_repo.NewSubcatRepository(pool)
 	parametersRepo := parameter_repo.NewParametersRepository(pool)
-	brandsRepo := brand_repo.NewBrandRepository(pool)
+	manufacturersRepo := manufacturer_repo.NewManufacturerRepository(pool)
+	marquesRepo := marque_repo.NewMarqueRepository(pool)
 	scalesRepo := scale_repo.NewScaleRepository(pool)
 	modelsRepo := model_repo.NewModelRepository(pool)
 	imagesRepo := model_image_repo.NewModelImageRepository(pool)
@@ -111,7 +113,8 @@ func NewApp(ctx context.Context, cfg config.Config) (*App, error) {
 		categoriesRepo,
 		subcategoriesRepo,
 		parametersRepo,
-		brandsRepo,
+		manufacturersRepo,
+		marquesRepo,
 		scalesRepo,
 	)
 	parameterSvc := parameter_service.NewParameterService(
@@ -125,7 +128,8 @@ func NewApp(ctx context.Context, cfg config.Config) (*App, error) {
 		imagesRepo,
 		parametersRepo,
 		subcategoriesRepo,
-		brandsRepo,
+		manufacturersRepo,
+		marquesRepo,
 		model_service.Config{
 			UploadDir: cfg.UploadDir,
 			MaxImages: cfg.MaxImagesPerModel,
@@ -149,7 +153,7 @@ func NewApp(ctx context.Context, cfg config.Config) (*App, error) {
 
 		Auth:    auth_handlers.NewAuthHandler(log, authSvc, userSvc, cfg.IsProduction()),
 		Catalog: catalog_handlers.NewCatalogHandler(log, catalogSvc),
-		Admin:   admin_handlers.NewAdminHandler(log, catalogSvc, parameterSvc),
+		Admin:   admin_handlers.NewAdminHandler(log, catalogSvc, parameterSvc, userSvc),
 		Models: models_handlers.NewModelsHandler(
 			log,
 			modelSvc,

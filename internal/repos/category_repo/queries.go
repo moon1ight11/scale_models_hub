@@ -6,7 +6,8 @@ import (
 	"scale_models_hub/internal/models"
 	"scale_models_hub/internal/repos/db"
 
-	"github.com/jackc/pgx"
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
 )
 
 func (r *CategoryRepository) List(ctx context.Context) ([]models.Category, error) {
@@ -27,7 +28,7 @@ func (r *CategoryRepository) List(ctx context.Context) ([]models.Category, error
 	return out, rows.Err()
 }
 
-func (r *CategoryRepository) GetByID(ctx context.Context, id int64) (models.Category, error) {
+func (r *CategoryRepository) GetByID(ctx context.Context, id uuid.UUID) (models.Category, error) {
 	c, err := scan(r.q.QueryRow(ctx, `SELECT `+cols+` FROM categories WHERE id = $1`, id))
 	if err != nil {
 		return models.Category{}, db.MapPgError(fmt.Errorf("category get: %w", err))
@@ -45,7 +46,7 @@ func (r *CategoryRepository) Create(ctx context.Context, name, slug string) (mod
 	return c, nil
 }
 
-func (r *CategoryRepository) Update(ctx context.Context, id int64, name, slug *string) (models.Category, error) {
+func (r *CategoryRepository) Update(ctx context.Context, id uuid.UUID, name, slug *string) (models.Category, error) {
 	const q = `
         UPDATE categories
         SET name = COALESCE($2, name),
@@ -59,7 +60,7 @@ func (r *CategoryRepository) Update(ctx context.Context, id int64, name, slug *s
 	return c, nil
 }
 
-func (r *CategoryRepository) Delete(ctx context.Context, id int64) error {
+func (r *CategoryRepository) Delete(ctx context.Context, id uuid.UUID) error {
 	tag, err := r.q.Exec(ctx, `DELETE FROM categories WHERE id = $1`, id)
 	if err != nil {
 		return db.MapPgError(fmt.Errorf("category delete: %w", err))

@@ -10,7 +10,7 @@ $$ LANGUAGE plpgsql;
 
 CREATE TABLE
     users (
-        id BIGSERIAL PRIMARY KEY,
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         username VARCHAR(50) NOT NULL,
         phone VARCHAR(20) NULL,
         city VARCHAR(100) NULL,
@@ -28,7 +28,7 @@ EXECUTE FUNCTION set_updated_at ();
 
 CREATE TABLE
     categories (
-        id BIGSERIAL PRIMARY KEY,
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         name VARCHAR(100) NOT NULL,
         slug VARCHAR(100) NOT NULL,
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -38,8 +38,8 @@ CREATE UNIQUE INDEX uq_categories_slug ON categories (slug);
 
 CREATE TABLE
     subcategories (
-        id BIGSERIAL PRIMARY KEY,
-        category_id BIGINT NOT NULL REFERENCES categories (id) ON DELETE CASCADE,
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        category_id UUID NOT NULL REFERENCES categories (id) ON DELETE CASCADE,
         name VARCHAR(100) NOT NULL,
         slug VARCHAR(100) NOT NULL,
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -51,8 +51,8 @@ CREATE INDEX idx_subcategories_category_id ON subcategories (category_id);
 
 CREATE TABLE
     parameter_defs (
-        id BIGSERIAL PRIMARY KEY,
-        subcategory_id BIGINT NOT NULL REFERENCES subcategories (id) ON DELETE CASCADE,
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        subcategory_id UUID NOT NULL REFERENCES subcategories (id) ON DELETE CASCADE,
         name VARCHAR(100) NOT NULL,
         type VARCHAR(20) NOT NULL CHECK (
             type IN ('string', 'number', 'enum', 'bool')
@@ -67,30 +67,47 @@ CREATE TABLE
 CREATE INDEX idx_parameter_defs_subcategory_id ON parameter_defs (subcategory_id);
 
 CREATE TABLE
-    brands (
-        id BIGSERIAL PRIMARY KEY,
-        category_id BIGINT NOT NULL REFERENCES categories (id) ON DELETE CASCADE,
+    manufacturers (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        category_id UUID NOT NULL REFERENCES categories (id) ON DELETE CASCADE,
         name VARCHAR(100) NOT NULL,
         country VARCHAR(100) NULL
     );
 
-CREATE INDEX idx_brands_category_id ON brands (category_id);
+CREATE INDEX idx_manufacturers_category_id ON manufacturers (category_id);
 
-CREATE UNIQUE INDEX uq_brands_category_name ON brands (category_id, name);
+CREATE UNIQUE INDEX uq_manufacturers_category_name ON manufacturers (category_id, name);
 
 CREATE TABLE
-    scales (id BIGSERIAL PRIMARY KEY, value VARCHAR(20) NOT NULL);
+    marques (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        category_id UUID NOT NULL REFERENCES categories (id) ON DELETE CASCADE,
+        name VARCHAR(100) NOT NULL
+    );
+
+CREATE INDEX idx_marques_category_id ON marques (category_id);
+
+CREATE UNIQUE INDEX uq_marques_category_name ON marques (category_id, name);
+
+CREATE TABLE
+    scales (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        value VARCHAR(20) NOT NULL,
+        ratio INT NOT NULL DEFAULT 0,
+        color VARCHAR(7) NOT NULL DEFAULT '#64748b'
+    );
 
 CREATE UNIQUE INDEX uq_scales_value ON scales (value);
 
 CREATE TABLE
     models (
-        id BIGSERIAL PRIMARY KEY,
-        user_id BIGINT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
-        category_id BIGINT NOT NULL REFERENCES categories (id),
-        subcategory_id BIGINT NOT NULL REFERENCES subcategories (id),
-        brand_id BIGINT NOT NULL REFERENCES brands (id),
-        scale_id BIGINT NOT NULL REFERENCES scales (id),
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        user_id UUID NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+        category_id UUID NOT NULL REFERENCES categories (id),
+        subcategory_id UUID NOT NULL REFERENCES subcategories (id),
+        manufacturer_id UUID NOT NULL REFERENCES manufacturers (id),
+        marque_id UUID NULL REFERENCES marques (id),
+        scale_id UUID NOT NULL REFERENCES scales (id),
         name VARCHAR(200) NOT NULL,
         description TEXT NULL,
         parameters JSONB NOT NULL DEFAULT '{}'::jsonb,
@@ -104,7 +121,9 @@ CREATE INDEX idx_models_category_id ON models (category_id);
 
 CREATE INDEX idx_models_subcategory_id ON models (subcategory_id);
 
-CREATE INDEX idx_models_brand_id ON models (brand_id);
+CREATE INDEX idx_models_manufacturer_id ON models (manufacturer_id);
+
+CREATE INDEX idx_models_marque_id ON models (marque_id);
 
 CREATE INDEX idx_models_scale_id ON models (scale_id);
 
@@ -120,8 +139,8 @@ EXECUTE FUNCTION set_updated_at ();
 
 CREATE TABLE
     model_images (
-        id BIGSERIAL PRIMARY KEY,
-        model_id BIGINT NOT NULL REFERENCES models (id) ON DELETE CASCADE,
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        model_id UUID NOT NULL REFERENCES models (id) ON DELETE CASCADE,
         file_path TEXT NOT NULL,
         sort_order INT NOT NULL DEFAULT 0,
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -138,7 +157,9 @@ DROP TABLE IF EXISTS models;
 
 DROP TABLE IF EXISTS scales;
 
-DROP TABLE IF EXISTS brands;
+DROP TABLE IF EXISTS marques;
+
+DROP TABLE IF EXISTS manufacturers;
 
 DROP TABLE IF EXISTS parameter_defs;
 

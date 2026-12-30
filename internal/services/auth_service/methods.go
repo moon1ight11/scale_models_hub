@@ -36,7 +36,7 @@ func (s *AuthService) Register(ctx context.Context, in RegisterInput) (models.Us
 		}
 	}
 
-	exists, err := s.users.ExistsByUsername(ctx, in.Username, 0)
+	exists, err := s.users.ExistsByUsername(ctx, in.Username, nil)
 	if err != nil {
 		return models.User{}, "", err
 	}

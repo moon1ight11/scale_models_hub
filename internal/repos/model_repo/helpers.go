@@ -13,7 +13,7 @@ func scanModelWithRefs(s interface{ Scan(...any) error }) (ModelWithRefs, error)
 	)
 	err := s.Scan(
 		&x.Model.ID, &x.Model.UserID, &x.Model.CategoryID, &x.Model.SubcategoryID,
-		&x.Model.BrandID, &x.Model.ScaleID,
+		&x.Model.ManufacturerID, &x.Model.MarqueID, &x.Model.ScaleID,
 		&x.Model.Name, &x.Model.Description, &paramsBytes,
 		&x.Model.CreatedAt, &x.Model.UpdatedAt,
 
@@ -21,9 +21,11 @@ func scanModelWithRefs(s interface{ Scan(...any) error }) (ModelWithRefs, error)
 
 		&x.SubcategoryID, &x.SubcategoryName, &x.SubcategorySlug,
 
-		&x.BrandID, &x.BrandName, &x.BrandCountry,
+		&x.ManufacturerID, &x.ManufacturerName, &x.ManufacturerCountry,
 
-		&x.ScaleID, &x.ScaleValue,
+		&x.MarqueID, &x.MarqueName,
+
+		&x.ScaleID, &x.ScaleValue, &x.ScaleRatio, &x.ScaleColor,
 
 		&x.OwnerID, &x.OwnerUsername, &x.OwnerCity,
 	)
@@ -60,8 +62,11 @@ func buildWhere(f ListFilter) (string, []any) {
 	if f.SubcategoryID != nil {
 		add("m.subcategory_id = $%d", *f.SubcategoryID)
 	}
-	if f.BrandID != nil {
-		add("m.brand_id = $%d", *f.BrandID)
+	if f.ManufacturerID != nil {
+		add("m.manufacturer_id = $%d", *f.ManufacturerID)
+	}
+	if f.MarqueID != nil {
+		add("m.marque_id = $%d", *f.MarqueID)
 	}
 	if f.ScaleID != nil {
 		add("m.scale_id = $%d", *f.ScaleID)
@@ -71,7 +76,7 @@ func buildWhere(f ListFilter) (string, []any) {
 	}
 
 	for pid, val := range f.ParamsExact {
-		obj := map[string]any{fmt.Sprintf("%d", pid): val}
+		obj := map[string]any{pid: val}
 		b, err := json.Marshal(obj)
 		if err != nil {
 			continue
@@ -80,7 +85,7 @@ func buildWhere(f ListFilter) (string, []any) {
 	}
 
 	for pid, rng := range f.ParamsRange {
-		key := fmt.Sprintf("%d", pid)
+		key := pid
 		if rng.From != nil {
 			args = append(args, key, *rng.From)
 			n := len(args)

@@ -7,10 +7,11 @@ import (
 	"scale_models_hub/internal/models"
 	"scale_models_hub/internal/repos/db"
 
+	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 )
 
-func (r *ParametersRepository) ListBySubcategory(ctx context.Context, subcategoryID int64) ([]models.ParameterDef, error) {
+func (r *ParametersRepository) ListBySubcategory(ctx context.Context, subcategoryID uuid.UUID) ([]models.ParameterDef, error) {
 	rows, err := r.q.Query(ctx,
 		`SELECT `+cols+` FROM parameter_defs WHERE subcategory_id = $1 ORDER BY sort_order, id`,
 		subcategoryID)
@@ -30,7 +31,7 @@ func (r *ParametersRepository) ListBySubcategory(ctx context.Context, subcategor
 	return out, rows.Err()
 }
 
-func (r *ParametersRepository) GetByID(ctx context.Context, id int64) (models.ParameterDef, error) {
+func (r *ParametersRepository) GetByID(ctx context.Context, id uuid.UUID) (models.ParameterDef, error) {
 	x, err := scan(r.q.QueryRow(ctx, `SELECT `+cols+` FROM parameter_defs WHERE id = $1`, id))
 	if err != nil {
 		return models.ParameterDef{}, db.MapPgError(fmt.Errorf("parameter get: %w", err))
@@ -77,7 +78,7 @@ func (r *ParametersRepository) Create(ctx context.Context, in CreateInput) (mode
 	return x, nil
 }
 
-func (r *ParametersRepository) Update(ctx context.Context, id int64, in UpdateInput) (models.ParameterDef, error) {
+func (r *ParametersRepository) Update(ctx context.Context, id uuid.UUID, in UpdateInput) (models.ParameterDef, error) {
 	var opts any
 	if in.Options != nil {
 		b, err := json.Marshal(*in.Options)
@@ -113,7 +114,7 @@ func (r *ParametersRepository) Update(ctx context.Context, id int64, in UpdateIn
 	return x, nil
 }
 
-func (r *ParametersRepository) Delete(ctx context.Context, id int64) error {
+func (r *ParametersRepository) Delete(ctx context.Context, id uuid.UUID) error {
 	tag, err := r.q.Exec(ctx, `DELETE FROM parameter_defs WHERE id = $1`, id)
 	if err != nil {
 		return db.MapPgError(fmt.Errorf("parameter delete: %w", err))

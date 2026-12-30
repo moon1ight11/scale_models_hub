@@ -1,22 +1,29 @@
 basePath: /api
 definitions:
-  internal_delivery_handlers_admin.brandRequest:
-    properties:
-      category_id:
-        type: integer
-      country:
-        type: string
-      name:
-        type: string
-    type: object
-  internal_delivery_handlers_admin.categoryRequest:
+  internal_delivery_handlers_admin_handlers.categoryRequest:
     properties:
       name:
         type: string
       slug:
         type: string
     type: object
-  internal_delivery_handlers_admin.parameterRequest:
+  internal_delivery_handlers_admin_handlers.manufacturerRequest:
+    properties:
+      category_id:
+        type: string
+      country:
+        type: string
+      name:
+        type: string
+    type: object
+  internal_delivery_handlers_admin_handlers.marqueRequest:
+    properties:
+      category_id:
+        type: string
+      name:
+        type: string
+    type: object
+  internal_delivery_handlers_admin_handlers.parameterRequest:
     properties:
       is_filterable:
         type: boolean
@@ -31,27 +38,29 @@ definitions:
       sort_order:
         type: integer
       subcategory_id:
-        type: integer
+        type: string
       type:
         type: string
       unit:
         type: string
     type: object
-  internal_delivery_handlers_admin.scaleRequest:
+  internal_delivery_handlers_admin_handlers.scaleRequest:
     properties:
+      color:
+        type: string
       value:
         type: string
     type: object
-  internal_delivery_handlers_admin.subcategoryRequest:
+  internal_delivery_handlers_admin_handlers.subcategoryRequest:
     properties:
       category_id:
-        type: integer
+        type: string
       name:
         type: string
       slug:
         type: string
     type: object
-  internal_delivery_handlers_auth.loginRequest:
+  internal_delivery_handlers_auth_handlers.loginRequest:
     properties:
       password:
         type: string
@@ -61,7 +70,7 @@ definitions:
     - password
     - username
     type: object
-  internal_delivery_handlers_auth.registerRequest:
+  internal_delivery_handlers_auth_handlers.registerRequest:
     properties:
       city:
         type: string
@@ -78,13 +87,15 @@ definitions:
     - password
     - username
     type: object
-  internal_delivery_handlers_models.modelRequest:
+  internal_delivery_handlers_models_handlers.modelRequest:
     properties:
-      brand_id:
-        type: integer
       category_id:
-        type: integer
+        type: string
       description:
+        type: string
+      manufacturer_id:
+        type: string
+      marque_id:
         type: string
       name:
         type: string
@@ -92,11 +103,11 @@ definitions:
         additionalProperties: {}
         type: object
       scale_id:
-        type: integer
+        type: string
       subcategory_id:
-        type: integer
+        type: string
     type: object
-  internal_delivery_handlers_users.updateRequest:
+  internal_delivery_handlers_users_handlers.updateRequest:
     properties:
       city:
         type: string
@@ -135,129 +146,6 @@ info:
   title: ScaleModelsHub API
   version: "1.0"
 paths:
-  /admin/brands:
-    post:
-      consumes:
-      - application/json
-      parameters:
-      - description: Марка
-        in: body
-        name: body
-        required: true
-        schema:
-          $ref: '#/definitions/internal_delivery_handlers_admin.brandRequest'
-      produces:
-      - application/json
-      responses:
-        "201":
-          description: Created
-          schema:
-            additionalProperties: true
-            type: object
-        "400":
-          description: Bad Request
-          schema:
-            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
-        "401":
-          description: Unauthorized
-          schema:
-            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
-        "403":
-          description: Forbidden
-          schema:
-            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
-        "409":
-          description: Conflict
-          schema:
-            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
-      security:
-      - CookieAuth: []
-      - CSRFHeader: []
-      summary: Создать марку
-      tags:
-      - admin
-  /admin/brands/{id}:
-    delete:
-      parameters:
-      - description: ID марки
-        in: path
-        name: id
-        required: true
-        type: integer
-      responses:
-        "204":
-          description: No Content
-        "401":
-          description: Unauthorized
-          schema:
-            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
-        "403":
-          description: Forbidden
-          schema:
-            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
-        "404":
-          description: Not Found
-          schema:
-            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
-        "409":
-          description: Conflict
-          schema:
-            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
-      security:
-      - CookieAuth: []
-      - CSRFHeader: []
-      summary: Удалить марку
-      tags:
-      - admin
-    put:
-      consumes:
-      - application/json
-      parameters:
-      - description: ID марки
-        in: path
-        name: id
-        required: true
-        type: integer
-      - description: Марка
-        in: body
-        name: body
-        required: true
-        schema:
-          $ref: '#/definitions/internal_delivery_handlers_admin.brandRequest'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            additionalProperties: true
-            type: object
-        "400":
-          description: Bad Request
-          schema:
-            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
-        "401":
-          description: Unauthorized
-          schema:
-            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
-        "403":
-          description: Forbidden
-          schema:
-            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
-        "404":
-          description: Not Found
-          schema:
-            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
-        "409":
-          description: Conflict
-          schema:
-            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
-      security:
-      - CookieAuth: []
-      - CSRFHeader: []
-      summary: Обновить марку
-      tags:
-      - admin
   /admin/categories:
     post:
       consumes:
@@ -268,7 +156,7 @@ paths:
         name: body
         required: true
         schema:
-          $ref: '#/definitions/internal_delivery_handlers_admin.categoryRequest'
+          $ref: '#/definitions/internal_delivery_handlers_admin_handlers.categoryRequest'
       produces:
       - application/json
       responses:
@@ -302,11 +190,11 @@ paths:
   /admin/categories/{id}:
     delete:
       parameters:
-      - description: ID категории
+      - description: ID категории (uuid)
         in: path
         name: id
         required: true
-        type: integer
+        type: string
       responses:
         "204":
           description: No Content
@@ -336,17 +224,17 @@ paths:
       consumes:
       - application/json
       parameters:
-      - description: ID категории
+      - description: ID категории (uuid)
         in: path
         name: id
         required: true
-        type: integer
+        type: string
       - description: Категория
         in: body
         name: body
         required: true
         schema:
-          $ref: '#/definitions/internal_delivery_handlers_admin.categoryRequest'
+          $ref: '#/definitions/internal_delivery_handlers_admin_handlers.categoryRequest'
       produces:
       - application/json
       responses:
@@ -381,6 +269,252 @@ paths:
       summary: Обновить категорию
       tags:
       - admin
+  /admin/manufacturers:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Производитель
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_delivery_handlers_admin_handlers.manufacturerRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+      security:
+      - CookieAuth: []
+      - CSRFHeader: []
+      summary: Создать производителя
+      tags:
+      - admin
+  /admin/manufacturers/{id}:
+    delete:
+      parameters:
+      - description: ID производителя (uuid)
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+      security:
+      - CookieAuth: []
+      - CSRFHeader: []
+      summary: Удалить производителя
+      tags:
+      - admin
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID производителя (uuid)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Производитель
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_delivery_handlers_admin_handlers.manufacturerRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+      security:
+      - CookieAuth: []
+      - CSRFHeader: []
+      summary: Обновить производителя
+      tags:
+      - admin
+  /admin/marques:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Марка
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_delivery_handlers_admin_handlers.marqueRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+      security:
+      - CookieAuth: []
+      - CSRFHeader: []
+      summary: Создать марку
+      tags:
+      - admin
+  /admin/marques/{id}:
+    delete:
+      parameters:
+      - description: ID марки (uuid)
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+      security:
+      - CookieAuth: []
+      - CSRFHeader: []
+      summary: Удалить марку
+      tags:
+      - admin
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID марки (uuid)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Марка
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_delivery_handlers_admin_handlers.marqueRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+      security:
+      - CookieAuth: []
+      - CSRFHeader: []
+      summary: Обновить марку
+      tags:
+      - admin
   /admin/parameters:
     post:
       consumes:
@@ -391,7 +525,7 @@ paths:
         name: body
         required: true
         schema:
-          $ref: '#/definitions/internal_delivery_handlers_admin.parameterRequest'
+          $ref: '#/definitions/internal_delivery_handlers_admin_handlers.parameterRequest'
       produces:
       - application/json
       responses:
@@ -427,11 +561,11 @@ paths:
       description: Удаляет parameter_def и чистит ключ из parameters всех моделей
         подкатегории
       parameters:
-      - description: ID параметра
+      - description: ID параметра (uuid)
         in: path
         name: id
         required: true
-        type: integer
+        type: string
       responses:
         "204":
           description: No Content
@@ -457,17 +591,17 @@ paths:
       consumes:
       - application/json
       parameters:
-      - description: ID параметра
+      - description: ID параметра (uuid)
         in: path
         name: id
         required: true
-        type: integer
+        type: string
       - description: Параметр
         in: body
         name: body
         required: true
         schema:
-          $ref: '#/definitions/internal_delivery_handlers_admin.parameterRequest'
+          $ref: '#/definitions/internal_delivery_handlers_admin_handlers.parameterRequest'
       produces:
       - application/json
       responses:
@@ -512,7 +646,7 @@ paths:
         name: body
         required: true
         schema:
-          $ref: '#/definitions/internal_delivery_handlers_admin.scaleRequest'
+          $ref: '#/definitions/internal_delivery_handlers_admin_handlers.scaleRequest'
       produces:
       - application/json
       responses:
@@ -546,11 +680,11 @@ paths:
   /admin/scales/{id}:
     delete:
       parameters:
-      - description: ID масштаба
+      - description: ID масштаба (uuid)
         in: path
         name: id
         required: true
-        type: integer
+        type: string
       responses:
         "204":
           description: No Content
@@ -580,17 +714,17 @@ paths:
       consumes:
       - application/json
       parameters:
-      - description: ID масштаба
+      - description: ID масштаба (uuid)
         in: path
         name: id
         required: true
-        type: integer
+        type: string
       - description: Масштаб
         in: body
         name: body
         required: true
         schema:
-          $ref: '#/definitions/internal_delivery_handlers_admin.scaleRequest'
+          $ref: '#/definitions/internal_delivery_handlers_admin_handlers.scaleRequest'
       produces:
       - application/json
       responses:
@@ -635,7 +769,7 @@ paths:
         name: body
         required: true
         schema:
-          $ref: '#/definitions/internal_delivery_handlers_admin.subcategoryRequest'
+          $ref: '#/definitions/internal_delivery_handlers_admin_handlers.subcategoryRequest'
       produces:
       - application/json
       responses:
@@ -669,11 +803,11 @@ paths:
   /admin/subcategories/{id}:
     delete:
       parameters:
-      - description: ID подкатегории
+      - description: ID подкатегории (uuid)
         in: path
         name: id
         required: true
-        type: integer
+        type: string
       responses:
         "204":
           description: No Content
@@ -703,17 +837,17 @@ paths:
       consumes:
       - application/json
       parameters:
-      - description: ID подкатегории
+      - description: ID подкатегории (uuid)
         in: path
         name: id
         required: true
-        type: integer
+        type: string
       - description: Подкатегория
         in: body
         name: body
         required: true
         schema:
-          $ref: '#/definitions/internal_delivery_handlers_admin.subcategoryRequest'
+          $ref: '#/definitions/internal_delivery_handlers_admin_handlers.subcategoryRequest'
       produces:
       - application/json
       responses:
@@ -759,7 +893,7 @@ paths:
         name: body
         required: true
         schema:
-          $ref: '#/definitions/internal_delivery_handlers_auth.loginRequest'
+          $ref: '#/definitions/internal_delivery_handlers_auth_handlers.loginRequest'
       produces:
       - application/json
       responses:
@@ -833,7 +967,7 @@ paths:
         name: body
         required: true
         schema:
-          $ref: '#/definitions/internal_delivery_handlers_auth.registerRequest'
+          $ref: '#/definitions/internal_delivery_handlers_auth_handlers.registerRequest'
       produces:
       - application/json
       responses:
@@ -853,35 +987,6 @@ paths:
       summary: Регистрация
       tags:
       - auth
-  /brands:
-    get:
-      parameters:
-      - description: ID категории
-        in: query
-        name: category_id
-        required: true
-        type: integer
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            additionalProperties: true
-            type: object
-        "400":
-          description: Bad Request
-          schema:
-            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
-        "401":
-          description: Unauthorized
-          schema:
-            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
-      security:
-      - CookieAuth: []
-      summary: Марки категории
-      tags:
-      - catalog
   /categories:
     get:
       produces:
@@ -904,11 +1009,11 @@ paths:
   /categories/{id}/subcategories:
     get:
       parameters:
-      - description: ID категории
+      - description: ID категории (uuid)
         in: path
         name: id
         required: true
-        type: integer
+        type: string
       produces:
       - application/json
       responses:
@@ -948,6 +1053,64 @@ paths:
       summary: Health check
       tags:
       - health
+  /manufacturers:
+    get:
+      parameters:
+      - description: ID категории (uuid)
+        in: query
+        name: category_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+      security:
+      - CookieAuth: []
+      summary: Производители категории
+      tags:
+      - catalog
+  /marques:
+    get:
+      parameters:
+      - description: ID категории (uuid)
+        in: query
+        name: category_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/scale_models_hub_internal_delivery_httpx.ErrorResponse'
+      security:
+      - CookieAuth: []
+      summary: Марки категории
+      tags:
+      - catalog
   /models:
     get:
       description: Все модели всех пользователей с фильтрами, сортировкой, пагинацией
@@ -971,22 +1134,26 @@ paths:
         in: query
         name: sort
         type: string
-      - description: ID категории
+      - description: ID категории (uuid)
         in: query
         name: category_id
-        type: integer
-      - description: ID подкатегории
+        type: string
+      - description: ID подкатегории (uuid)
         in: query
         name: subcategory_id
-        type: integer
-      - description: ID марки
+        type: string
+      - description: ID производителя (uuid)
         in: query
-        name: brand_id
-        type: integer
-      - description: ID масштаба
+        name: manufacturer_id
+        type: string
+      - description: ID марки (uuid)
+        in: query
+        name: marque_id
+        type: string
+      - description: ID масштаба (uuid)
         in: query
         name: scale_id
-        type: integer
+        type: string
       - description: Поиск по названию
         in: query
         name: search
@@ -1021,7 +1188,7 @@ paths:
         name: body
         required: true
         schema:
-          $ref: '#/definitions/internal_delivery_handlers_models.modelRequest'
+          $ref: '#/definitions/internal_delivery_handlers_models_handlers.modelRequest'
       produces:
       - application/json
       responses:
@@ -1052,11 +1219,11 @@ paths:
     delete:
       description: Удаляет модель, её изображения и файлы с диска
       parameters:
-      - description: ID модели
+      - description: ID модели (uuid)
         in: path
         name: id
         required: true
-        type: integer
+        type: string
       responses:
         "204":
           description: No Content
@@ -1080,11 +1247,11 @@ paths:
       - models
     get:
       parameters:
-      - description: ID модели
+      - description: ID модели (uuid)
         in: path
         name: id
         required: true
-        type: integer
+        type: string
       produces:
       - application/json
       responses:
@@ -1114,17 +1281,17 @@ paths:
       consumes:
       - application/json
       parameters:
-      - description: ID модели
+      - description: ID модели (uuid)
         in: path
         name: id
         required: true
-        type: integer
+        type: string
       - description: Модель
         in: body
         name: body
         required: true
         schema:
-          $ref: '#/definitions/internal_delivery_handlers_models.modelRequest'
+          $ref: '#/definitions/internal_delivery_handlers_models_handlers.modelRequest'
       produces:
       - application/json
       responses:
@@ -1162,11 +1329,11 @@ paths:
       description: multipart/form-data, поле files[] (до 5 файлов, JPEG/PNG/WebP,
         до 5 МБ)
       parameters:
-      - description: ID модели
+      - description: ID модели (uuid)
         in: path
         name: id
         required: true
-        type: integer
+        type: string
       - description: Файлы
         in: formData
         name: files
@@ -1213,16 +1380,16 @@ paths:
   /models/{id}/images/{image_id}:
     delete:
       parameters:
-      - description: ID модели
+      - description: ID модели (uuid)
         in: path
         name: id
         required: true
-        type: integer
-      - description: ID фото
+        type: string
+      - description: ID фото (uuid)
         in: path
         name: image_id
         required: true
-        type: integer
+        type: string
       responses:
         "204":
           description: No Content
@@ -1266,11 +1433,11 @@ paths:
   /subcategories/{id}/parameters:
     get:
       parameters:
-      - description: ID подкатегории
+      - description: ID подкатегории (uuid)
         in: path
         name: id
         required: true
-        type: integer
+        type: string
       produces:
       - application/json
       responses:
@@ -1320,7 +1487,7 @@ paths:
         name: body
         required: true
         schema:
-          $ref: '#/definitions/internal_delivery_handlers_users.updateRequest'
+          $ref: '#/definitions/internal_delivery_handlers_users_handlers.updateRequest'
       produces:
       - application/json
       responses:

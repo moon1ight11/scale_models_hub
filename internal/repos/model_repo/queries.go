@@ -7,6 +7,7 @@ import (
 	"scale_models_hub/internal/models"
 	"scale_models_hub/internal/repos/db"
 
+	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 )
 
@@ -20,7 +21,6 @@ func (r *ModelRepository) List(ctx context.Context, f ListFilter) ([]ModelWithRe
 
 	whereSQL, args := buildWhere(f)
 
-	// COUNT
 	countSQL := `SELECT COUNT(*) FROM models m ` + whereSQL
 	var total int64
 	if err := r.q.QueryRow(ctx, countSQL, args...).Scan(&total); err != nil {
@@ -30,13 +30,11 @@ func (r *ModelRepository) List(ctx context.Context, f ListFilter) ([]ModelWithRe
 		return []ModelWithRefs{}, 0, nil
 	}
 
-	// ORDER BY — только из whitelist
 	orderSQL, ok := sortSQL[f.Sort]
 	if !ok {
 		orderSQL = sortSQL[SortCreatedAtDesc]
 	}
 
-	// LIMIT/OFFSET — параметры
 	args = append(args, f.Limit, (f.Page-1)*f.Limit)
 	limitN := len(args) - 1
 	offsetN := len(args)
@@ -52,7 +50,7 @@ func (r *ModelRepository) List(ctx context.Context, f ListFilter) ([]ModelWithRe
 	defer rows.Close()
 
 	var items []ModelWithRefs
-	ids := make([]int64, 0)
+	ids := make([]uuid.UUID, 0)
 	for rows.Next() {
 		x, err := scanModelWithRefs(rows)
 		if err != nil {
@@ -65,13 +63,12 @@ func (r *ModelRepository) List(ctx context.Context, f ListFilter) ([]ModelWithRe
 		return nil, 0, fmt.Errorf("model list rows: %w", err)
 	}
 
-	// images батчем
 	if len(ids) > 0 {
 		imgs, err := r.listImagesByModelIDs(ctx, ids)
 		if err != nil {
 			return nil, 0, err
 		}
-		byModel := make(map[int64][]models.ModelImage, len(ids))
+		byModel := make(map[uuid.UUID][]models.ModelImage, len(ids))
 		for _, im := range imgs {
 			byModel[im.ModelID] = append(byModel[im.ModelID], im)
 		}
@@ -83,14 +80,14 @@ func (r *ModelRepository) List(ctx context.Context, f ListFilter) ([]ModelWithRe
 	return items, total, nil
 }
 
-func (r *ModelRepository) GetByID(ctx context.Context, id int64) (ModelWithRefs, error) {
+func (r *ModelRepository) GetByID(ctx context.Context, id uuid.UUID) (ModelWithRefs, error) {
 	sql := baseSelect + ` WHERE m.id = $1`
 	x, err := scanModelWithRefs(r.q.QueryRow(ctx, sql, id))
 	if err != nil {
 		return ModelWithRefs{}, db.MapPgError(fmt.Errorf("model get: %w", err))
 	}
 
-	imgs, err := r.listImagesByModelIDs(ctx, []int64{id})
+	imgs, err := r.listImagesByModelIDs(ctx, []uuid.UUID{id})
 	if err != nil {
 		return ModelWithRefs{}, err
 	}
@@ -110,10 +107,10 @@ func (r *ModelRepository) Create(ctx context.Context, in CreateInput) (models.Mo
 
 	const q = `
         INSERT INTO models
-            (user_id, category_id, subcategory_id, brand_id, scale_id,
+            (user_id, category_id, subcategory_id, manufacturer_id, marque_id, scale_id,
              name, description, parameters)
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-        RETURNING id, user_id, category_id, subcategory_id, brand_id, scale_id,
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+        RETURNING id, user_id, category_id, subcategory_id, manufacturer_id, marque_id, scale_id,
                   name, description, parameters, created_at, updated_at`
 
 	var (
@@ -121,10 +118,10 @@ func (r *ModelRepository) Create(ctx context.Context, in CreateInput) (models.Mo
 		paramsBytes2 []byte
 	)
 	err = r.q.QueryRow(ctx, q,
-		in.UserID, in.CategoryID, in.SubcategoryID, in.BrandID, in.ScaleID,
+		in.UserID, in.CategoryID, in.SubcategoryID, in.ManufacturerID, in.MarqueID, in.ScaleID,
 		in.Name, in.Description, paramsBytes,
 	).Scan(
-		&m.ID, &m.UserID, &m.CategoryID, &m.SubcategoryID, &m.BrandID, &m.ScaleID,
+		&m.ID, &m.UserID, &m.CategoryID, &m.SubcategoryID, &m.ManufacturerID, &m.MarqueID, &m.ScaleID,
 		&m.Name, &m.Description, &paramsBytes2, &m.CreatedAt, &m.UpdatedAt,
 	)
 	if err != nil {
@@ -139,7 +136,7 @@ func (r *ModelRepository) Create(ctx context.Context, in CreateInput) (models.Mo
 	return m, nil
 }
 
-func (r *ModelRepository) Update(ctx context.Context, id int64, in UpdateInput) (models.Model, error) {
+func (r *ModelRepository) Update(ctx context.Context, id uuid.UUID, in UpdateInput) (models.Model, error) {
 	var paramsBytes any
 	if in.Parameters != nil {
 		b, err := json.Marshal(in.Parameters)
@@ -158,15 +155,16 @@ func (r *ModelRepository) Update(ctx context.Context, id int64, in UpdateInput) 
 
 	const q = `
         UPDATE models
-        SET category_id    = COALESCE($2, category_id),
-            subcategory_id = COALESCE($3, subcategory_id),
-            brand_id       = COALESCE($4, brand_id),
-            scale_id       = COALESCE($5, scale_id),
-            name           = COALESCE($6, name),
-            description    = CASE WHEN $7::boolean THEN $8 ELSE description END,
-            parameters     = CASE WHEN $9::boolean THEN $10::jsonb ELSE parameters END
+        SET category_id     = COALESCE($2, category_id),
+            subcategory_id  = COALESCE($3, subcategory_id),
+            manufacturer_id = COALESCE($4, manufacturer_id),
+            marque_id       = CASE WHEN $5::boolean THEN $6 ELSE marque_id END,
+            scale_id        = COALESCE($7, scale_id),
+            name            = COALESCE($8, name),
+            description     = CASE WHEN $9::boolean THEN $10 ELSE description END,
+            parameters      = CASE WHEN $11::boolean THEN $12::jsonb ELSE parameters END
         WHERE id = $1
-        RETURNING id, user_id, category_id, subcategory_id, brand_id, scale_id,
+        RETURNING id, user_id, category_id, subcategory_id, manufacturer_id, marque_id, scale_id,
                   name, description, parameters, created_at, updated_at`
 
 	var (
@@ -174,11 +172,13 @@ func (r *ModelRepository) Update(ctx context.Context, id int64, in UpdateInput) 
 		paramsBytes2 []byte
 	)
 	err := r.q.QueryRow(ctx, q, id,
-		in.CategoryID, in.SubcategoryID, in.BrandID, in.ScaleID, in.Name,
+		in.CategoryID, in.SubcategoryID, in.ManufacturerID,
+		in.MarqueSet, in.MarqueID,
+		in.ScaleID, in.Name,
 		descSet, descVal,
 		in.Parameters != nil, paramsBytes,
 	).Scan(
-		&m.ID, &m.UserID, &m.CategoryID, &m.SubcategoryID, &m.BrandID, &m.ScaleID,
+		&m.ID, &m.UserID, &m.CategoryID, &m.SubcategoryID, &m.ManufacturerID, &m.MarqueID, &m.ScaleID,
 		&m.Name, &m.Description, &paramsBytes2, &m.CreatedAt, &m.UpdatedAt,
 	)
 	if err != nil {
@@ -193,7 +193,7 @@ func (r *ModelRepository) Update(ctx context.Context, id int64, in UpdateInput) 
 	return m, nil
 }
 
-func (r *ModelRepository) Delete(ctx context.Context, id int64) error {
+func (r *ModelRepository) Delete(ctx context.Context, id uuid.UUID) error {
 	tag, err := r.q.Exec(ctx, `DELETE FROM models WHERE id = $1`, id)
 	if err != nil {
 		return db.MapPgError(fmt.Errorf("model delete: %w", err))
@@ -204,7 +204,7 @@ func (r *ModelRepository) Delete(ctx context.Context, id int64) error {
 	return nil
 }
 
-func (r *ModelRepository) ExistsByID(ctx context.Context, id int64) (bool, error) {
+func (r *ModelRepository) ExistsByID(ctx context.Context, id uuid.UUID) (bool, error) {
 	var exists bool
 	err := r.q.QueryRow(ctx,
 		`SELECT EXISTS (SELECT 1 FROM models WHERE id = $1)`, id,
@@ -215,18 +215,18 @@ func (r *ModelRepository) ExistsByID(ctx context.Context, id int64) (bool, error
 	return exists, nil
 }
 
-func (r *ModelRepository) GetOwnerID(ctx context.Context, id int64) (int64, error) {
-	var uid int64
+func (r *ModelRepository) GetOwnerID(ctx context.Context, id uuid.UUID) (uuid.UUID, error) {
+	var uid uuid.UUID
 	err := r.q.QueryRow(ctx,
 		`SELECT user_id FROM models WHERE id = $1`, id,
 	).Scan(&uid)
 	if err != nil {
-		return 0, db.MapPgError(fmt.Errorf("model owner: %w", err))
+		return uuid.Nil, db.MapPgError(fmt.Errorf("model owner: %w", err))
 	}
 	return uid, nil
 }
 
-func (r *ModelRepository) RemoveParameterKey(ctx context.Context, subcategoryID int64, key string) (int64, error) {
+func (r *ModelRepository) RemoveParameterKey(ctx context.Context, subcategoryID uuid.UUID, key string) (int64, error) {
 	const q = `
         UPDATE models
         SET parameters = parameters - $2::text
@@ -239,7 +239,7 @@ func (r *ModelRepository) RemoveParameterKey(ctx context.Context, subcategoryID 
 	return tag.RowsAffected(), nil
 }
 
-func (r *ModelRepository) CountImagesByModelID(ctx context.Context, modelID int64) (int64, error) {
+func (r *ModelRepository) CountImagesByModelID(ctx context.Context, modelID uuid.UUID) (int64, error) {
 	var n int64
 	err := r.q.QueryRow(ctx,
 		`SELECT COUNT(*) FROM model_images WHERE model_id = $1`, modelID,
@@ -250,7 +250,7 @@ func (r *ModelRepository) CountImagesByModelID(ctx context.Context, modelID int6
 	return n, nil
 }
 
-func (r *ModelRepository) listImagesByModelIDs(ctx context.Context, ids []int64) ([]models.ModelImage, error) {
+func (r *ModelRepository) listImagesByModelIDs(ctx context.Context, ids []uuid.UUID) ([]models.ModelImage, error) {
 	if len(ids) == 0 {
 		return nil, nil
 	}

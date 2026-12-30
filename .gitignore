@@ -20,3 +20,6 @@ frontend/dist/
 ChangePlan.md
 btc.txt
 logs
+
+frontend/node_modules/
+frontend/dist/

@@ -32,7 +32,7 @@ func Load() (Config, error) {
 	if err != nil || maxMB <= 0 {
 		return Config{}, fmt.Errorf("config: MAX_UPLOAD_SIZE_MB must be positive int")
 	}
-	c.MaxUploadSizeMB = maxMB
+	c.MaxUploadSizeMB = maxMB * 1024 * 1024
 
 	maxImg, err := strconv.Atoi(env("MAX_IMAGES_PER_MODEL", "5"))
 	if err != nil || maxImg <= 0 {

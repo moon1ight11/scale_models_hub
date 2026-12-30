@@ -1,4 +1,4 @@
-package auth
+package auth_handlers
 
 const (
 	accessTokenCookie = "access_token"

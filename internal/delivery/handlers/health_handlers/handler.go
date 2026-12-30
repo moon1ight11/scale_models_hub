@@ -1,4 +1,4 @@
-package health
+package health_handlers
 
 import (
 	"context"

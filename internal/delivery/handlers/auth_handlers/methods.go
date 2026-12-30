@@ -1,4 +1,4 @@
-package auth
+package auth_handlers
 
 import (
 	"github.com/gin-gonic/gin"

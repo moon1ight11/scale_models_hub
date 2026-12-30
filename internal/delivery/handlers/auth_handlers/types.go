@@ -1,4 +1,4 @@
-package auth
+package auth_handlers
 
 type registerRequest struct {
 	Username        string  `json:"username" binding:"required"`

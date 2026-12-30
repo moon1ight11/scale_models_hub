@@ -4,12 +4,13 @@ import (
 	"context"
 	"fmt"
 	"scale_models_hub/internal/config"
-	"scale_models_hub/internal/delivery/handlers/admin"
-	"scale_models_hub/internal/delivery/handlers/auth"
-	"scale_models_hub/internal/delivery/handlers/catalog"
-	"scale_models_hub/internal/delivery/handlers/health"
-	"scale_models_hub/internal/delivery/handlers/models"
-	"scale_models_hub/internal/delivery/handlers/users"
+
+	"scale_models_hub/internal/delivery/handlers/admin_handlers"
+	"scale_models_hub/internal/delivery/handlers/auth_handlers"
+	"scale_models_hub/internal/delivery/handlers/catalog_handlers"
+	"scale_models_hub/internal/delivery/handlers/health_handlers"
+	"scale_models_hub/internal/delivery/handlers/models_handlers"
+	"scale_models_hub/internal/delivery/handlers/users_handlers"
 	"scale_models_hub/internal/delivery/middleware"
 	"scale_models_hub/internal/repos/brand_repo"
 	"scale_models_hub/internal/repos/category_repo"
@@ -36,12 +37,12 @@ type App struct {
 	Log  *logger.Logger
 	Pool *pgxpool.Pool
 
-	Auth    *auth.AuthHandler
-	Catalog *catalog.CatalogHandler
-	Admin   *admin.AdminHandler
-	Models  *models.ModelsHandler
-	Users   *users.UserHandler
-	Health  *health.HealthHandler
+	Auth    *auth_handlers.AuthHandler
+	Catalog *catalog_handlers.CatalogHandler
+	Admin   *admin_handlers.AdminHandler
+	Models  *models_handlers.ModelsHandler
+	Users   *users_handlers.UserHandler
+	Health  *health_handlers.HealthHandler
 
 	AuthService        *auth_service.AuthService
 	GlobalLimiter      *middleware.RateLimiter
@@ -139,18 +140,18 @@ func NewApp(ctx context.Context, cfg config.Config) (*App, error) {
 		Log:  log,
 		Pool: pool,
 
-		Auth:    auth.NewAuthHandler(log, authSvc, userSvc, cfg.IsProduction()),
-		Catalog: catalog.NewCatalogHandler(log, catalogSvc),
-		Admin:   admin.NewAdminHandler(log, catalogSvc, parameterSvc),
-		Models: models.NewModelsHandler(
+		Auth:    auth_handlers.NewAuthHandler(log, authSvc, userSvc, cfg.IsProduction()),
+		Catalog: catalog_handlers.NewCatalogHandler(log, catalogSvc),
+		Admin:   admin_handlers.NewAdminHandler(log, catalogSvc, parameterSvc),
+		Models: models_handlers.NewModelsHandler(
 			log,
 			modelSvc,
 			uploadSvc,
 			cfg.MaxUploadSizeMB*1024*1024,
 			cfg.MaxImagesPerModel,
 		),
-		Users:  users.NewUserHandler(log, userSvc, modelSvc),
-		Health: health.NewHealthHandler(pool),
+		Users:  users_handlers.NewUserHandler(log, userSvc, modelSvc),
+		Health: health_handlers.NewHealthHandler(pool),
 
 		AuthService:        authSvc,
 		GlobalLimiter:      middleware.NewRateLimiter(200),

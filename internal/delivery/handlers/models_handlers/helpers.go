@@ -1,4 +1,4 @@
-package models
+package models_handlers
 
 import (
 	"scale_models_hub/internal/apperr"

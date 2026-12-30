@@ -1,4 +1,4 @@
-package users
+package users_handlers
 
 import (
 	"scale_models_hub/internal/services/model_service"

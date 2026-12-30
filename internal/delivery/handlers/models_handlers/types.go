@@ -1,4 +1,4 @@
-package models
+package models_handlers
 
 type modelRequest struct {
 	CategoryID    int64          `json:"category_id"`

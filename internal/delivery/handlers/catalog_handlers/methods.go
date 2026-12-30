@@ -1,4 +1,4 @@
-package catalog
+package catalog_handlers
 
 import (
 	"scale_models_hub/internal/apperr"

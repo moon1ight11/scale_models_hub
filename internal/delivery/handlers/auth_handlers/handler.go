@@ -1,4 +1,4 @@
-package auth
+package auth_handlers
 
 import (
 	"scale_models_hub/internal/services/auth_service"

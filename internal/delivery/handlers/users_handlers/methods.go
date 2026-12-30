@@ -1,8 +1,8 @@
-package users
+package users_handlers
 
 import (
 	"scale_models_hub/internal/apperr"
-	"scale_models_hub/internal/delivery/handlers/models"
+	"scale_models_hub/internal/delivery/handlers/models_handlers"
 	"scale_models_hub/internal/delivery/httpx"
 	"scale_models_hub/internal/delivery/middleware"
 	"scale_models_hub/internal/services/user_service"
@@ -154,7 +154,7 @@ func (h *UserHandler) MyModels(c *gin.Context) {
 		httpx.RespondError(c, h.log, apperr.Unauthorized("требуется авторизация"))
 		return
 	}
-	f, ok := models.ParseListFilter(c, h.log, &uid)
+	f, ok := models_handlers.ParseListFilter(c, h.log, &uid)
 	if !ok {
 		return
 	}

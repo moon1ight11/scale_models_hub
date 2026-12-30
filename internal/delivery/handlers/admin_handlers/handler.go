@@ -1,4 +1,4 @@
-package admin
+package admin_handlers
 
 import (
 	"scale_models_hub/internal/services/catalog_service"

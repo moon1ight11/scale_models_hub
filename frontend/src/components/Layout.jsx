@@ -15,6 +15,7 @@ export function Layout() {
         <div className="app-shell">
             <header className="header">
                 <NavLink to="/" className="brand">
+                    <img src="/logo.svg" alt="" className="brand-logo" />
                     ScaleModelsHub
                 </NavLink>
 

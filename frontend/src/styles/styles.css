@@ -93,10 +93,19 @@ a:hover {
 }
 
 .header .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
     font-weight: 800;
     font-size: 20px;
     letter-spacing: -0.02em;
     color: #fff;
+}
+
+.header .brand-logo {
+    height: 26px;
+    width: auto;
+    display: block;
 }
 
 .header .brand span {

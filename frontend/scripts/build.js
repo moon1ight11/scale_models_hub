@@ -11,7 +11,8 @@ const env = loadEnv();
 
 fs.rmSync(path.join(root, 'dist'), { recursive: true, force: true });
 fs.mkdirSync(path.join(root, 'dist'), { recursive: true });
-fs.copyFileSync(path.join(root, 'public/index.html'), path.join(root, 'dist/index.html'));
+// Копируем всю статику из public (index.html, favicon.svg и т.д.) в dist
+fs.cpSync(path.join(root, 'public'), path.join(root, 'dist'), { recursive: true });
 
 await esbuild.build({
     entryPoints: [path.join(root, 'src/main.jsx')],

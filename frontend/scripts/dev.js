@@ -12,7 +12,8 @@ const PORT = Number(process.env.PORT || 3000);
 const API_TARGET = process.env.API_TARGET || 'http://localhost:8080';
 
 fs.mkdirSync(path.join(root, 'dist'), { recursive: true });
-fs.copyFileSync(path.join(root, 'public/index.html'), path.join(root, 'dist/index.html'));
+// Копируем всю статику из public (index.html, favicon.svg и т.д.) в dist
+fs.cpSync(path.join(root, 'public'), path.join(root, 'dist'), { recursive: true });
 
 const ctx = await esbuild.context({
     entryPoints: [path.join(root, 'src/main.jsx')],
